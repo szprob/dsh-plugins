@@ -471,8 +471,7 @@ window.__ModuleLoader__.load({
               type: 'button', className: 'dwhale-quick-bubble',
               title: c.prompt, onClick: () => fire(c.prompt),
             },
-              h('span', { className: 'dwhale-quick-bubble-label' }, c.label),
-              h('span', { className: 'dwhale-quick-bubble-hint' }, c.hint)
+              h('span', { className: 'dwhale-quick-bubble-label' }, c.hint)
             ),
             h(Pet, {
               src: c.src, reaction: c.reaction,
@@ -576,25 +575,24 @@ window.__ModuleLoader__.load({
           .dwhale-quick { display:flex; align-items:flex-end; justify-content:center; gap:18px; padding:4px; }
           .dwhale-quick-whale {
             position:relative; display:flex; flex-direction:column; align-items:center;
-            width:150px; padding-top:44px;
+            width:170px; padding-top:56px;
           }
           .dwhale-quick-bubble {
             position:absolute; top:0; left:50%; transform:translateX(-50%);
             display:flex; flex-direction:column; align-items:center; gap:1px;
-            padding:6px 12px; border:0; border-radius:14px; cursor:pointer;
+            padding:10px 18px; border:0; border-radius:18px; cursor:pointer;
             background:var(--dsw-alias-fill-secondary, #e8f1fb);
             color:var(--dsw-alias-label-primary, #2b3550);
             white-space:nowrap; box-shadow:0 3px 10px rgba(40,70,120,.12);
             transition:transform .18s ease, box-shadow .18s ease;
           }
           .dwhale-quick-bubble::after {
-            content:''; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
-            border-width:6px 6px 0; border-style:solid;
+            content:''; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%);
+            border-width:8px 8px 0; border-style:solid;
             border-color:var(--dsw-alias-fill-secondary, #e8f1fb) transparent transparent transparent;
           }
           .dwhale-quick-bubble:hover { transform:translateX(-50%) translateY(-2px); box-shadow:0 6px 16px rgba(40,70,120,.2); }
-          .dwhale-quick-bubble-label { font-size:14px; font-weight:600; line-height:1.2; }
-          .dwhale-quick-bubble-hint { font-size:10px; font-weight:400; color:var(--dsw-alias-label-tertiary, #a3adbd); }
+          .dwhale-quick-bubble-label { font-size:16px; font-weight:600; line-height:1.2; letter-spacing:.01em; }
           .dwhale-quick-pet { display:block; width:140px; height:140px; }
           .dwhale-quick-pet > video { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 5px 8px rgba(20,50,90,.18)); }
 
