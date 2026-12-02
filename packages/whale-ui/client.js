@@ -304,11 +304,21 @@ window.__ModuleLoader__.load({
     }
 
     // 4) Bottom-right: WebM overlay; idle breathing, work animation while running.
-    function ComposerWhale() {
+    function ComposerWhale({ useSession }) {
       const anchor = React.useRef(null)
+      // Authoritative running state from DSH's own session projection, kept in
+      // a ref so the rAF/DOM listeners read the latest value without resubscribing.
+      const runningRef = React.useRef(false)
+      // Session-scope slots always receive useSession; call unconditionally to
+      // respect the Rules of Hooks.
+      const sessionRunning = typeof useSession === 'function' ? useSession(s => s.running) : false
+      runningRef.current = !!sessionRunning
       React.useEffect(() => {
         const root = anchor.current ? anchor.current.getRootNode() : null
         if (root === null || typeof root.querySelectorAll !== 'function') return
+        // Remove any orphaned overlays from a previous mount (StrictMode /
+        // slot re-register) so never more than one whale or bubble exists.
+        for (const old of document.querySelectorAll('video.dwhale-video, .dwhale-status-bubble')) old.remove()
         const video = document.createElement('video')
         video.className = 'dwhale-video dwhale-video-on'
         video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true
@@ -352,9 +362,10 @@ window.__ModuleLoader__.load({
               video.style.top = `${r.top - 58}px`
               // Bubble hugs the top-centre of the whale (video is 152px,
               // positioned at r.left-22 / r.top-58), and only while working.
+              // Keep the animation in lockstep with the authoritative state.
+              if (!eating) setSrc(runningRef.current ? V_WORK : V_IDLE)
               const vr = video.getBoundingClientRect()
-              const running = primary !== null && primary.hasAttribute('data-dwhale-running')
-              const working = !eating && running
+              const working = !eating && runningRef.current
               if (working && vr.width > 0) {
                 bubble.style.visibility = 'visible'
                 bubbleLabel.textContent = 'Working on it'
@@ -376,9 +387,6 @@ window.__ModuleLoader__.load({
         const refresh = () => {
           primary = document.querySelector('[data-dwhale-primary]') || null
           if (primary === null) video.style.visibility = 'hidden'
-          if (eating) return // don't clobber the eat animation
-          const running = primary !== null && primary.hasAttribute('data-dwhale-running')
-          setSrc(running ? V_WORK : V_IDLE)
         }
         // Drop a file on the composer → play the "eat" animation on the whale.
         // Attachment intake itself is owned by DSH's built-in file-drag plugin;
@@ -422,8 +430,6 @@ window.__ModuleLoader__.load({
             const byStop = /^(stop|停止|停止生成|stop generating)/i.test(label)
             if (sendIcon || stopIcon || bySend || byStop) {
               if (!btn.hasAttribute('data-dwhale-primary')) btn.setAttribute('data-dwhale-primary', '')
-              if (stopIcon || byStop) btn.setAttribute('data-dwhale-running', '')
-              else btn.removeAttribute('data-dwhale-running')
             }
           }
           refresh()

@@ -41,10 +41,11 @@ const ctx = {
   get() { return { startSession() {} } },
   effect(fn) { const d = fn(); effects.push(d); return d },
 }
-// Session-scope standard props used by QuickStartDock.
+// Session-scope standard props used by QuickPromptBridge / ComposerWhale.
 const standardProps = {
   useInput: (sel) => sel({ draft: '', attachmentIds: [], draftRev: 0, phase: 'plain', occurrences: [], queue: [] }),
   inputActions: { setDraft() {}, submit() {} },
+  useSession: (sel) => sel({ running: false, blank: true }),
 }
 // Slots pass standard props to their components; mirror that for the smoke run.
 const origRegister = slots.register.bind(slots)
