@@ -69,4 +69,18 @@ if (insertedStyle === null) throw new Error('没有注入 style')
 for (const d of effects) if (typeof d === 'function') await d()
 if (!removed) throw new Error('卸载时没有移除 style')
 
+// 会话列表「正在运行」的状态点：StateDot 在 state==='ongoing' 时渲染的就是
+// <svg data-state="ongoing">（定义在 @deepseek-ai/dsh-client-ui-primitives，
+// 内联进 web 前端 dist，不在各 ui-* 包的 bundle 里，所以按包名搜索找不到它）。
+// 这组规则负责把那个 svg 换成鲸鱼图标，删掉它正在跑的会话就没有小标志了。
+const css = insertedStyle.textContent
+for (const rule of [
+  'svg[data-state="ongoing"]',
+  'svg[data-state="ongoing"] circle',
+  'background-image:var(--dwhale-chat-icon)',
+]) {
+  if (!css.includes(rule)) throw new Error(`缺少运行中状态点的样式规则: ${rule}`)
+}
+if (!css.includes('@keyframes dwhale-spin-float')) throw new Error('缺少 dwhale-spin-float 动画')
+
 console.log('whale-ui smoke ok: 4 slots registered, style cleaned up')
