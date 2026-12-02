@@ -92,6 +92,7 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dwhale-hero-title' }, '探索未至之境'),
           h(Pet, { src: V_PLAY, reaction: V_SHY, className: 'dwhale-hero dwhale-hero-right' })
         ),
+        h(QuickCards),
         // A little whale pacing back and forth below the composer, only on the
         // new-session (hero) page — this component unmounts once a session opens.
         h('video', {
@@ -126,6 +127,78 @@ window.__ModuleLoader__.load({
         nickVideo.setAttribute('aria-hidden', 'true')
         document.body.appendChild(nickVideo)
         nickVideo.play().catch(() => {})
+        // Account-menu split: the whale occupies the right edge of the account
+        // button. A transparent hotzone over that edge opens a control panel;
+        // the left part keeps the native account menu (→ settings).
+        for (const old of document.querySelectorAll('.dwhale-acct-hotzone, .dwhale-ctl-panel')) old.remove()
+        const hotzone = document.createElement('button')
+        hotzone.type = 'button'
+        hotzone.className = 'dwhale-acct-hotzone'
+        hotzone.title = 'Whale Panel'
+        hotzone.setAttribute('aria-label', 'Whale Panel')
+        const panel = document.createElement('div')
+        panel.className = 'dwhale-ctl-panel'
+        panel.style.display = 'none'
+        document.body.appendChild(hotzone)
+        document.body.appendChild(panel)
+        const buildPanel = () => {
+          panel.replaceChildren()
+          const title = document.createElement('div')
+          title.className = 'dwhale-ctl-title'
+          title.textContent = '🐋 Whale Panel'
+          panel.appendChild(title)
+          const sidEl = document.querySelector('[data-conversation-session]')
+          const sid = sidEl === null ? '' : (sidEl.getAttribute('data-conversation-session') || '')
+          const wrap = document.createElement('div')
+          wrap.className = 'dwhale-ctl-group'
+          for (const c of QUICK_START) {
+            const b = document.createElement('button')
+            b.type = 'button'
+            b.textContent = `${c.icon} ${c.label}`
+            b.addEventListener('click', () => {
+              window.dispatchEvent(new CustomEvent(QUICK_PROMPT_EVENT, { detail: { prompt: c.prompt } }))
+              panel.style.display = 'none'
+            })
+            wrap.appendChild(b)
+          }
+          panel.appendChild(wrap)
+          const row = document.createElement('div')
+          row.className = 'dwhale-ctl-row'
+          const newChat = document.createElement('button')
+          newChat.type = 'button'
+          newChat.textContent = 'New Chat'
+          newChat.addEventListener('click', () => {
+            const mark = document.querySelector('.dwhale-mark-btn')
+            if (mark !== null) mark.click()
+            panel.style.display = 'none'
+          })
+          row.appendChild(newChat)
+          if (sid !== '') {
+            const copy = document.createElement('button')
+            copy.type = 'button'
+            copy.textContent = 'Copy Session ID'
+            copy.addEventListener('click', () => {
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(sid).catch(() => {})
+              }
+              panel.style.display = 'none'
+            })
+            row.appendChild(copy)
+          }
+          panel.appendChild(row)
+        }
+        hotzone.addEventListener('click', (e) => {
+          e.stopPropagation()
+          e.preventDefault()
+          const show = panel.style.display === 'none'
+          if (show) buildPanel()
+          panel.style.display = show ? 'flex' : 'none'
+        })
+        const onDocClick = (e) => {
+          if (panel.style.display === 'none') return
+          if (!panel.contains(e.target) && e.target !== hotzone) panel.style.display = 'none'
+        }
+        document.addEventListener('click', onDocClick, true)
         let nickRaf = 0
         const placeNick = () => {
           const trigger = document.querySelector('[aria-label="账号菜单"]')
@@ -134,6 +207,15 @@ window.__ModuleLoader__.load({
             if (r.width > 0) {
               nickVideo.style.left = `${r.right - 104}px`
               nickVideo.style.top = `${r.top - 16}px`
+              // Hotzone covers the whale area (right portion of the button),
+              // but always leaves the left ~28px for the native account menu.
+              const hotW = Math.max(28, Math.min(104, r.width - 28))
+              hotzone.style.left = `${r.right - hotW}px`
+              hotzone.style.top = `${r.top - 16}px`
+              hotzone.style.width = `${hotW}px`
+              hotzone.style.height = `${r.height + 24}px`
+              panel.style.left = `${Math.max(8, r.left - 20)}px`
+              panel.style.bottom = `${window.innerHeight - r.top + 12}px`
             }
           }
           nickRaf = requestAnimationFrame(placeNick)
@@ -214,7 +296,9 @@ window.__ModuleLoader__.load({
         observer.observe(document.body, { childList: true, subtree: true })
         return () => {
           observer.disconnect(); window.clearTimeout(timer)
-          cancelAnimationFrame(nickRaf); cancelAnimationFrame(walkRaf); nickVideo.remove()
+          document.removeEventListener('click', onDocClick, true)
+          cancelAnimationFrame(nickRaf); cancelAnimationFrame(walkRaf)
+          nickVideo.remove(); hotzone.remove(); panel.remove()
         }
       }, [])
       return null
@@ -239,9 +323,44 @@ window.__ModuleLoader__.load({
             primary.click()
           }
         })
+        // English status bubble floating above the whale while the agent runs.
+        const bubble = document.createElement('div')
+        bubble.className = 'dwhale-status-bubble'
+        bubble.setAttribute('aria-hidden', 'true')
+        document.body.appendChild(bubble)
         let srcNow = ''
         const setSrc = (s) => { if (s !== srcNow) { srcNow = s; video.src = s; video.play().catch(()=>{}) } }
         setSrc(V_IDLE)
+        // Translate the current tool call (read from the chat DOM) into a short
+        // English status line. No polling of agent internals — we observe the
+        // same nodes the user sees, refreshed on each animation frame at most
+        // once per text change.
+        let bubbleText = ''
+        const readActivity = () => {
+          const running = primary !== null && primary.hasAttribute('data-dwhale-running')
+          if (!running) return ''
+          // Chat renders tool calls in rows; grab the most recent visible tool
+          // name from any element carrying a tool name attribute/text.
+          let tool = ''
+          const candidates = document.querySelectorAll('[data-tool-name], [data-tool], [data-dwhale-tool]')
+          if (candidates.length > 0) {
+            const el = candidates[candidates.length - 1]
+            tool = (el.getAttribute('data-tool-name') || el.getAttribute('data-tool') || el.getAttribute('data-dwhale-tool') || '').trim()
+          }
+          if (tool === '') {
+            const texts = document.querySelectorAll('[class*="_toolName"], [class*="_toolTitle"], [class*="_callName"], [data-tool-call]')
+            if (texts.length > 0) tool = (texts[texts.length - 1].textContent || '').trim()
+          }
+          const t = tool.toLowerCase()
+          if (/bash|shell|command|terminal/.test(t)) return 'Running a command…'
+          if (/read|cat|file/.test(t)) return 'Reading files…'
+          if (/write|edit|patch|save/.test(t)) return 'Writing files…'
+          if (/search|grep|find|glob/.test(t)) return 'Searching…'
+          if (/web|fetch|browse/.test(t)) return 'Browsing the web…'
+          if (/agent|subagent|task/.test(t)) return 'Delegating a task…'
+          if (/image|draw|video/.test(t)) return 'Creating media…'
+          return 'Working on it…'
+        }
         let primary = null, raf = 0
         const place = () => {
           if (primary !== null && primary.isConnected) {
@@ -254,18 +373,65 @@ window.__ModuleLoader__.load({
             if (visible) {
               video.style.left = `${r.left - 22}px`
               video.style.top = `${r.top - 58}px`
+              // Bubble sits just above the whale's head.
+              const text = readActivity()
+              if (text !== '') {
+                if (text !== bubbleText) { bubbleText = text; bubble.textContent = text }
+                bubble.style.visibility = 'visible'
+                bubble.style.left = `${Math.max(8, r.left - 92)}px`
+                bubble.style.top = `${r.top - 96}px`
+              } else {
+                bubble.style.visibility = 'hidden'
+              }
+            } else {
+              bubble.style.visibility = 'hidden'
             }
           } else {
             video.style.visibility = 'hidden'
+            bubble.style.visibility = 'hidden'
           }
           raf = requestAnimationFrame(place)
         }
+        let eating = false
         const refresh = () => {
           primary = document.querySelector('[data-dwhale-primary]') || null
           if (primary === null) video.style.visibility = 'hidden'
+          if (eating) return // don't clobber the eat animation
           const running = primary !== null && primary.hasAttribute('data-dwhale-running')
           setSrc(running ? V_WORK : V_IDLE)
         }
+        // Drop a file on the composer → play the "eat" animation on the whale.
+        // Attachment intake itself is owned by DSH's built-in file-drag plugin;
+        // we only decorate the drop with a short animation.
+        let eatTimer = 0
+        const overComposer = (e) => {
+          const card = document.querySelector('[data-composer-card]')
+          if (card === null) return false
+          const r = card.getBoundingClientRect()
+          return e.clientX >= r.left - 40 && e.clientX <= r.right + 40
+            && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40
+        }
+        const onDragOver = (e) => {
+          if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files') && overComposer(e)) {
+            video.classList.add('dwhale-eating')
+          }
+        }
+        const onDragLeave = () => video.classList.remove('dwhale-eating')
+        const onDrop = (e) => {
+          const hasFiles = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0
+          video.classList.remove('dwhale-eating')
+          if (!hasFiles || !overComposer(e)) return
+          eating = true
+          setSrc(V_EAT)
+          window.clearTimeout(eatTimer)
+          eatTimer = window.setTimeout(() => {
+            eating = false
+            refresh()
+          }, 2200)
+        }
+        document.addEventListener('dragover', onDragOver, true)
+        document.addEventListener('dragleave', onDragLeave, true)
+        document.addEventListener('drop', onDrop, true)
         const mark = () => {
           for (const btn of root.querySelectorAll('button')) {
             if (!btn.hasAttribute('aria-label')) continue
@@ -289,8 +455,12 @@ window.__ModuleLoader__.load({
         raf = requestAnimationFrame(place)
         return () => {
           cancelAnimationFrame(raf); observer.disconnect()
+          window.clearTimeout(eatTimer)
           window.removeEventListener('resize', refresh); window.removeEventListener('scroll', refresh, true)
-          video.remove()
+          document.removeEventListener('dragover', onDragOver, true)
+          document.removeEventListener('dragleave', onDragLeave, true)
+          document.removeEventListener('drop', onDrop, true)
+          video.remove(); bubble.remove()
           for (const btn of document.querySelectorAll('[data-dwhale-primary]')) {
             btn.removeAttribute('data-dwhale-primary'); btn.removeAttribute('data-dwhale-running')
           }
@@ -299,36 +469,24 @@ window.__ModuleLoader__.load({
       return h('span', { ref: anchor, className: 'dwhale-probe', 'aria-hidden': true })
     }
 
-    // 5) Quick-start cards above the composer on the blank home.
-    // Each card fills the draft (not auto-send) so the user can edit first.
+    // 5) Quick-start cards rendered under the "探索未至之境" home headline.
+    // The headline slot is root-scoped (no inputActions), so cards dispatch a
+    // window event; QuickPromptBridge in the session-scope input dock fills the draft.
+    const QUICK_PROMPT_EVENT = 'dwhale:quick-prompt'
     const QUICK_START = [
       { icon: '📝', label: '写周报', prompt: '帮我根据这周的工作内容写一份周报，包含进展、Doing 和 To do 三部分。' },
       { icon: '🔍', label: '解释代码', prompt: '解释一下当前目录下的这段代码：它是做什么的，关键点在哪里？' },
       { icon: '📊', label: '总结目录', prompt: '总结一下当前工作目录的结构和主要内容，列出关键文件。' },
       { icon: '🔄', label: '同步代码', prompt: '帮我同步所有项目代码：commit 未提交的改动，pull --rebase 后再 push。' },
     ]
-    function QuickStartDock({ useInput, inputActions }) {
-      // Only on a blank draft, so the cards never cover text being typed.
-      const draft = useInput(s => s.draft)
-      if (draft !== '') return null
-      const pick = (prompt) => {
-        if (inputActions && typeof inputActions.setDraft === 'function') {
-          inputActions.setDraft(prompt)
-        }
-        // Focus the composer after filling so the user can type / press Enter.
-        const card = document.querySelector('[data-composer-card]')
-        if (card !== null) {
-          const editable = card.querySelector('[contenteditable="true"]')
-          if (editable !== null) editable.focus()
-        }
-      }
+    function QuickCards() {
+      const fire = (prompt) => window.dispatchEvent(new CustomEvent(QUICK_PROMPT_EVENT, { detail: { prompt } }))
       return h('div', { className: 'dwhale-quick' },
-        h('span', { className: 'dwhale-quick-label' }, '试试这些：'),
         h('div', { className: 'dwhale-quick-row' },
           QUICK_START.map((c) =>
             h('button', {
               key: c.label, type: 'button', className: 'dwhale-quick-card',
-              title: c.prompt, onClick: () => pick(c.prompt),
+              title: c.prompt, onClick: () => fire(c.prompt),
             },
               h('span', { className: 'dwhale-quick-icon' }, c.icon),
               h('span', null, c.label)
@@ -336,6 +494,24 @@ window.__ModuleLoader__.load({
           )
         )
       )
+    }
+    // Session-scope bridge: fills the draft when a headline card is clicked.
+    function QuickPromptBridge({ inputActions }) {
+      React.useEffect(() => {
+        const onQuick = (e) => {
+          const prompt = e.detail && e.detail.prompt
+          if (typeof prompt !== 'string') return
+          if (inputActions && typeof inputActions.setDraft === 'function') inputActions.setDraft(prompt)
+          const card = document.querySelector('[data-composer-card]')
+          if (card !== null) {
+            const editable = card.querySelector('[contenteditable="true"]')
+            if (editable !== null) editable.focus()
+          }
+        }
+        window.addEventListener(QUICK_PROMPT_EVENT, onQuick)
+        return () => window.removeEventListener(QUICK_PROMPT_EVENT, onQuick)
+      }, [inputActions])
+      return null
     }
 
     return {
@@ -386,16 +562,29 @@ window.__ModuleLoader__.load({
             object-fit:contain; pointer-events:auto; cursor:pointer;
             filter:drop-shadow(0 5px 7px rgba(30,60,100,.3));
           }
+          .dwhale-status-bubble {
+            position:fixed; z-index:61; visibility:hidden;
+            max-width:220px; padding:6px 11px; border-radius:12px;
+            background:var(--dsw-alias-fill-secondary, #e8f1fb);
+            color:var(--dsw-alias-label-primary, #2b3550);
+            font-size:12px; font-weight:500; line-height:1.3; white-space:nowrap;
+            box-shadow:0 2px 8px rgba(30,60,100,.16); pointer-events:none;
+          }
+          .dwhale-status-bubble::after {
+            content:''; position:absolute; left:50%; bottom:-5px; transform:translateX(-50%);
+            border-width:5px 5px 0; border-style:solid;
+            border-color:var(--dsw-alias-fill-secondary, #e8f1fb) transparent transparent transparent;
+          }
+          .dwhale-video.dwhale-eating { filter:drop-shadow(0 5px 7px rgba(30,60,100,.3)) drop-shadow(0 0 10px rgba(90,160,240,.6)); }
           .dwhale-chat-icon {
             display:inline-block; width:16px; height:16px; flex:none;
             background-size:contain; background-repeat:no-repeat; background-position:center;
           }
-          .dwhale-quick { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:2px 4px 0; }
-          .dwhale-quick-label { font-size:12px; color:var(--dsw-alias-label-secondary, #8a94a6); white-space:nowrap; }
-          .dwhale-quick-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+          .dwhale-quick { display:flex; justify-content:center; margin-top:22px; }
+          .dwhale-quick-row { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; }
           .dwhale-quick-card {
             display:inline-flex; align-items:center; gap:6px;
-            padding:6px 12px; border:1px solid var(--dsw-alias-border-default, #e2e8f0); border-radius:14px;
+            padding:8px 14px; border:1px solid var(--dsw-alias-border-default, #e2e8f0); border-radius:14px;
             background:var(--dsw-alias-fill-secondary, #f2f6fb); color:var(--dsw-alias-label-primary, #2b3550);
             font-size:13px; line-height:1.2; cursor:pointer;
             transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
@@ -415,6 +604,27 @@ window.__ModuleLoader__.load({
             object-fit:contain; pointer-events:none;
             filter:drop-shadow(0 3px 5px rgba(30,60,100,.28));
           }
+          .dwhale-acct-hotzone {
+            position:fixed; z-index:56; border:0; background:transparent; padding:0;
+            cursor:pointer; border-radius:10px;
+          }
+          .dwhale-ctl-panel {
+            position:fixed; z-index:120; display:flex; flex-direction:column; gap:10px;
+            width:210px; padding:14px; border-radius:14px;
+            background:var(--dsw-alias-fill-secondary, #f2f6fb);
+            color:var(--dsw-alias-label-primary, #2b3550);
+            border:1px solid var(--dsw-alias-border-default, #e2e8f0);
+            box-shadow:0 8px 28px rgba(20,40,80,.22);
+          }
+          .dwhale-ctl-title { font-size:14px; font-weight:700; }
+          .dwhale-ctl-group { display:flex; flex-direction:column; gap:5px; }
+          .dwhale-ctl-row { display:flex; flex-direction:column; gap:5px; border-top:1px solid var(--dsw-alias-border-default, #e2e8f0); padding-top:8px; }
+          .dwhale-ctl-group button, .dwhale-ctl-row button {
+            text-align:left; padding:7px 10px; border:0; border-radius:9px; cursor:pointer;
+            background:var(--dsw-alias-fill-primary, #fff); color:inherit; font-size:13px;
+            transition:background .15s ease;
+          }
+          .dwhale-ctl-group button:hover, .dwhale-ctl-row button:hover { background:var(--dsw-alias-fill-tertiary, #e8f1fb); }
           /* Walker: a real walk-cycle video, confined to the composer card.
              It paces left<->right under the composer box and flips at the ends. */
           .dwhale-walker {
@@ -466,8 +676,8 @@ window.__ModuleLoader__.load({
           name: 'conversation.input.right', id: 'dwhale-composer', priority: 100, order: 100,
         }, ComposerWhale))
         ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
-          name: 'conversation.input.dock', id: 'dwhale-quick', priority: 100, order: 100,
-        }, QuickStartDock))
+          name: 'conversation.input.dock', id: 'dwhale-quick-bridge', priority: 100, order: 100,
+        }, QuickPromptBridge))
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay', id: 'dwhale-chat-icons', priority: 100, order: 100,
         }, ChatIcons))
