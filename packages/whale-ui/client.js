@@ -84,15 +84,14 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // 2)+3) Hero: two animated whales flanking the title.
+    // 2)+3) Hero: two animated whales flanking the quick-start cards.
     function WhaleHeroMark(props) {
       return h('span', null,
         h('span', { className: 'dwhale-hero-row' },
           h(Pet, { src: V_LOOK, reaction: V_HAPPY, className: 'dwhale-hero dwhale-hero-left' }),
-          h('span', { className: 'dwhale-hero-title' }, '探索未至之境'),
+          h(QuickCards),
           h(Pet, { src: V_PLAY, reaction: V_SHY, className: 'dwhale-hero dwhale-hero-right' })
         ),
-        h(QuickCards),
         // A little whale pacing back and forth below the composer, only on the
         // new-session (hero) page — this component unmounts once a session opens.
         h('video', {
@@ -482,15 +481,13 @@ window.__ModuleLoader__.load({
     function QuickCards() {
       const fire = (prompt) => window.dispatchEvent(new CustomEvent(QUICK_PROMPT_EVENT, { detail: { prompt } }))
       return h('div', { className: 'dwhale-quick' },
-        h('div', { className: 'dwhale-quick-row' },
-          QUICK_START.map((c) =>
-            h('button', {
-              key: c.label, type: 'button', className: 'dwhale-quick-card',
-              title: c.prompt, onClick: () => fire(c.prompt),
-            },
-              h('span', { className: 'dwhale-quick-icon' }, c.icon),
-              h('span', null, c.label)
-            )
+        QUICK_START.map((c) =>
+          h('button', {
+            key: c.label, type: 'button', className: 'dwhale-quick-card',
+            title: c.prompt, onClick: () => fire(c.prompt),
+          },
+            h('span', { className: 'dwhale-quick-icon' }, c.icon),
+            h('span', { className: 'dwhale-quick-label' }, c.label)
           )
         )
       )
@@ -550,9 +547,9 @@ window.__ModuleLoader__.load({
           .dwhale-mark-btn { display:flex; align-items:center; justify-content:center; width:108px; height:108px; padding:0; border:0; background:transparent; cursor:pointer; overflow:visible; flex:none; }
           .dwhale-mark { display:block; width:108px; height:108px; object-fit:contain; }
           [class*="_titleGroup"] { display:none !important; }
-          .dwhale-hero-row { display:inline-flex; align-items:center; gap:20px; white-space:nowrap; }
+          .dwhale-hero-row { display:inline-flex; align-items:center; gap:26px; white-space:nowrap; }
           .dwhale-hero { display:block; width:168px; height:168px; object-fit:contain; filter:drop-shadow(0 5px 8px rgba(20,50,90,.22)); }
-          .dwhale-hero-title { font-size:26px; font-weight:500; line-height:32px; color:var(--dsw-alias-label-primary, #2b3550); }
+          .dwhale-hero-title { display:none; }
           .dwhale-probe { display:none; }
           [data-dwhale-primary] { position:relative !important; overflow:visible !important; width:38px !important; height:38px !important; background:transparent !important; border:0 !important; box-shadow:none !important; isolation:auto !important; }
           [data-composer-card]:focus-within [data-dwhale-primary] { opacity:1 !important; }
@@ -580,18 +577,27 @@ window.__ModuleLoader__.load({
             display:inline-block; width:16px; height:16px; flex:none;
             background-size:contain; background-repeat:no-repeat; background-position:center;
           }
-          .dwhale-quick { display:flex; justify-content:center; margin-top:22px; }
-          .dwhale-quick-row { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; }
-          .dwhale-quick-card {
-            display:inline-flex; align-items:center; gap:6px;
-            padding:8px 14px; border:1px solid var(--dsw-alias-border-default, #e2e8f0); border-radius:14px;
-            background:var(--dsw-alias-fill-secondary, #f2f6fb); color:var(--dsw-alias-label-primary, #2b3550);
-            font-size:13px; line-height:1.2; cursor:pointer;
-            transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+          .dwhale-quick {
+            display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;
+            min-width:300px; padding:4px;
           }
-          .dwhale-quick-card:hover { transform:translateY(-1px); background:var(--dsw-alias-fill-tertiary, #e8f1fb); box-shadow:0 3px 9px rgba(30,60,100,.14); }
-          .dwhale-quick-card:active { transform:translateY(0); }
-          .dwhale-quick-icon { font-size:15px; line-height:1; }
+          .dwhale-quick-card {
+            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+            width:128px; height:92px; padding:10px 8px;
+            border:1px solid var(--dsw-alias-border-default, #e2e8f0); border-radius:16px;
+            background:var(--dsw-alias-fill-secondary, #f2f6fb);
+            color:var(--dsw-alias-label-primary, #2b3550);
+            box-shadow:0 3px 10px rgba(40,70,120,.08);
+            cursor:pointer; white-space:nowrap;
+            transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+          }
+          .dwhale-quick-card:hover {
+            transform:translateY(-3px); background:var(--dsw-alias-fill-tertiary, #fff);
+            box-shadow:0 8px 20px rgba(40,70,120,.16);
+          }
+          .dwhale-quick-card:active { transform:translateY(-1px); box-shadow:0 3px 10px rgba(40,70,120,.12); }
+          .dwhale-quick-icon { font-size:26px; line-height:1; }
+          .dwhale-quick-label { font-size:14px; font-weight:600; letter-spacing:.02em; }
 
           video.dwhale-nick-whale, video.dwhale-spinner-whale { display:none !important; }
           svg[data-state="ongoing"] { width:16px !important; height:16px !important; }
