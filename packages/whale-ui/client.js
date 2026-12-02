@@ -194,8 +194,13 @@ window.__ModuleLoader__.load({
           if (!panel.contains(e.target) && e.target !== hotzone) panel.style.display = 'none'
         }
         document.addEventListener('click', onDocClick, true)
-        let nickRaf = 0
-        const placeNick = () => {
+        // Event-driven placement for the nickname whale / hotzone / panel and
+        // the walking whale. Both were per-frame rAF loops doing a forced
+        // getBoundingClientRect every frame; they now run only when the layout
+        // can have moved, coalesced to at most one pass per frame.
+        let placeRaf = 0
+        const placeOnce = () => {
+          placeRaf = 0
           const trigger = document.querySelector('[aria-label="账号菜单"]')
           if (trigger !== null && trigger.isConnected) {
             const r = trigger.getBoundingClientRect()
@@ -213,28 +218,27 @@ window.__ModuleLoader__.load({
               panel.style.bottom = `${window.innerHeight - r.top + 12}px`
             }
           }
-          nickRaf = requestAnimationFrame(placeNick)
-        }
-        nickRaf = requestAnimationFrame(placeNick)
-
-        // Bound the walker to the composer card so it never crosses the whole screen.
-        let walkRaf = 0
-        const placeWalk = () => {
+          // Bound the walker to the composer card so it never crosses the screen.
           const card = document.querySelector('[data-composer-card]')
           const walker = document.querySelector('.dwhale-walker')
           if (card !== null && walker !== null && card.isConnected) {
-            const r = card.getBoundingClientRect()
-            if (r.width > 0) {
-              const left = r.left + 8
-              const right = r.right - 128
+            const cr = card.getBoundingClientRect()
+            if (cr.width > 0) {
+              const left = cr.left + 8
+              const right = cr.right - 128
               document.documentElement.style.setProperty('--dwhale-walk-left', `${left}px`)
               document.documentElement.style.setProperty('--dwhale-walk-right', `${Math.max(left, right)}px`)
-              document.documentElement.style.setProperty('--dwhale-walk-top', `${r.bottom - 16}px`)
+              document.documentElement.style.setProperty('--dwhale-walk-top', `${cr.bottom - 16}px`)
             }
           }
-          walkRaf = requestAnimationFrame(placeWalk)
         }
-        walkRaf = requestAnimationFrame(placeWalk)
+        const placeSoon = () => {
+          if (placeRaf !== 0) return
+          placeRaf = requestAnimationFrame(placeOnce)
+        }
+        placeSoon()
+        window.addEventListener('resize', placeSoon)
+        window.addEventListener('scroll', placeSoon, true)
         let timer = 0
         const apply = () => {
           // clean up any oversized video nodes left by earlier versions
@@ -286,13 +290,31 @@ window.__ModuleLoader__.load({
           window.clearTimeout(timer)
           timer = window.setTimeout(apply, 30)
         }
-        apply()
-        const observer = new MutationObserver(schedule)
+        // Cheap pre-filter: while the agent streams, the body mutates dozens of
+        // times per second. Only schedule the full scan when an added/removed
+        // node can actually carry a skinnable icon, so plain text streaming
+        // costs one querySelector per added subtree instead of three global scans.
+        const relevant = (node) => {
+          if (node.nodeType !== 1) return false
+          const el = node
+          return el.matches?.('[data-step-process-icon], [data-chat-running], [data-variant="think"], [data-variant="others"]') === true
+            || el.querySelector?.('[data-step-process-icon], [data-chat-running], [data-variant="think"], [data-variant="others"]') !== null
+        }
+        const observer = new MutationObserver((records) => {
+          for (const rec of records) {
+            if (rec.type !== 'childList') { schedule(); return }
+            for (const n of rec.addedNodes) if (relevant(n)) { schedule(); return }
+            for (const n of rec.removedNodes) if (relevant(n)) { schedule(); return }
+          }
+        })
         observer.observe(document.body, { childList: true, subtree: true })
+        apply()
         return () => {
           observer.disconnect(); window.clearTimeout(timer)
           document.removeEventListener('click', onDocClick, true)
-          cancelAnimationFrame(nickRaf); cancelAnimationFrame(walkRaf)
+          window.removeEventListener('resize', placeSoon)
+          window.removeEventListener('scroll', placeSoon, true)
+          if (placeRaf !== 0) cancelAnimationFrame(placeRaf)
           nickVideo.remove(); hotzone.remove(); panel.remove()
         }
       }, [])
@@ -309,6 +331,12 @@ window.__ModuleLoader__.load({
       // respect the Rules of Hooks.
       const sessionRunning = typeof useSession === 'function' ? useSession(s => s.running) : false
       runningRef.current = !!sessionRunning
+      // The mounted effect publishes its coalesced placement here so a running
+      // flip re-renders the whale/bubble without a per-frame loop.
+      const scheduleRef = React.useRef(null)
+      React.useEffect(() => {
+        if (scheduleRef.current !== null) scheduleRef.current()
+      }, [sessionRunning])
       React.useEffect(() => {
         const root = anchor.current ? anchor.current.getRootNode() : null
         if (root === null || typeof root.querySelectorAll !== 'function') return
@@ -341,10 +369,40 @@ window.__ModuleLoader__.load({
         bubble.appendChild(bubbleDot)
         bubble.appendChild(bubbleLabel)
         document.body.appendChild(bubble)
+        // DSH renders the live step-process header with data-process-activity,
+        // whose value is the authoritative activity kind. Mirror it into a
+        // short English status line so the whale narrates what the agent does.
+        const ACTIVITY_TEXT = {
+          thinking: 'Thinking',
+          read: 'Reading files',
+          readImage: 'Looking at images',
+          search: 'Searching',
+          write: 'Writing files',
+          edit: 'Editing files',
+          commands: 'Running commands',
+          code: 'Writing code',
+          webSearch: 'Searching the web',
+          webFetch: 'Reading a page',
+          subagents: 'Delegating',
+          plan: 'Planning',
+          questions: 'Asking you',
+          tools: 'Using tools',
+          context: 'Loading context',
+        }
+        const readActivity = () => {
+          const nodes = document.querySelectorAll('[data-process-activity]')
+          if (nodes.length === 0) return ''
+          // The last header in DOM order is the live (most recent) step.
+          const kind = (nodes[nodes.length - 1].getAttribute('data-process-activity') || '').trim()
+          return ACTIVITY_TEXT[kind] || ''
+        }
         let srcNow = ''
         const setSrc = (s) => { if (s !== srcNow) { srcNow = s; video.src = s; video.play().catch(()=>{}) } }
         setSrc(V_IDLE)
         let primary = null, raf = 0
+        // Event-driven placement: the whale is only repositioned when the
+        // layout can actually have moved (scroll, resize, DOM change, running
+        // flip). Idle costs nothing — no per-frame getBoundingClientRect.
         const place = () => {
           if (primary !== null && primary.isConnected) {
             const r = primary.getBoundingClientRect()
@@ -353,6 +411,13 @@ window.__ModuleLoader__.load({
             // instead of parking it at the top-left corner.
             const visible = r.width > 0 && r.height > 0
             video.style.visibility = visible ? 'visible' : 'hidden'
+            // A hidden overlay must not keep decoding: pause it and resume on
+            // return, so an idle/unmounted composer costs no video CPU.
+            if (visible) {
+              if (video.paused) video.play().catch(() => {})
+            } else if (!video.paused) {
+              video.pause()
+            }
             if (visible) {
               video.style.left = `${r.left - 22}px`
               video.style.top = `${r.top - 58}px`
@@ -364,9 +429,11 @@ window.__ModuleLoader__.load({
               const working = !eating && runningRef.current
               if (working && vr.width > 0) {
                 bubble.style.visibility = 'visible'
-                bubbleLabel.textContent = 'Working on it'
+                // Narrate the live activity; fall back to a generic line.
+                bubbleLabel.textContent = readActivity() || 'Working on it'
                 bubble.style.left = `${vr.left + vr.width / 2}px`
-                bubble.style.top = `${vr.top - 8}px`
+                // Sit right on the whale's head, tail pointing down at it.
+                bubble.style.top = `${vr.top + 26}px`
               } else {
                 bubble.style.visibility = 'hidden'
               }
@@ -377,12 +444,18 @@ window.__ModuleLoader__.load({
             video.style.visibility = 'hidden'
             bubble.style.visibility = 'hidden'
           }
-          raf = requestAnimationFrame(place)
         }
+        // Coalesce every trigger into at most one placement per frame.
+        const schedule = () => {
+          if (raf !== 0) return
+          raf = requestAnimationFrame(() => { raf = 0; place() })
+        }
+        scheduleRef.current = schedule
         let eating = false
         const refresh = () => {
           primary = document.querySelector('[data-dwhale-primary]') || null
           if (primary === null) video.style.visibility = 'hidden'
+          schedule()
         }
         // Drop a file on the composer → play the "eat" animation on the whale.
         // Attachment intake itself is owned by DSH's built-in file-drag plugin;
@@ -431,12 +504,23 @@ window.__ModuleLoader__.load({
           refresh()
         }
         mark()
-        const observer = new MutationObserver(mark)
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'class', 'data-sending'] })
+        // Coalesce bursts (streaming mutates the body constantly) into one
+        // mark pass per frame instead of one per mutation record.
+        let markRaf = 0
+        const markSoon = () => {
+          if (markRaf !== 0) return
+          markRaf = requestAnimationFrame(() => { markRaf = 0; mark() })
+        }
+        const observer = new MutationObserver(markSoon)
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'class', 'data-sending', 'data-process-activity'] })
         window.addEventListener('resize', refresh); window.addEventListener('scroll', refresh, true)
-        raf = requestAnimationFrame(place)
+        // Initial placement once the layout exists.
+        schedule()
         return () => {
-          cancelAnimationFrame(raf); observer.disconnect()
+          scheduleRef.current = null
+          if (raf !== 0) cancelAnimationFrame(raf)
+          if (markRaf !== 0) cancelAnimationFrame(markRaf)
+          observer.disconnect()
           window.clearTimeout(eatTimer)
           window.removeEventListener('resize', refresh); window.removeEventListener('scroll', refresh, true)
           document.removeEventListener('dragover', onDragOver, true)
@@ -501,6 +585,40 @@ window.__ModuleLoader__.load({
       return null
     }
 
+
+    // ---- Session-row "move to top" whale (integrated into 鲸鱼娘) ----
+    // The row strip owns clicks, so this button only needs to act; no stopPropagation.
+    // It moves the session to the head of its own account's saved order WITHOUT
+    // pinning it: Host insertSessionBefore(workspaceId, sessionId, firstId) writes
+    // the durable workspace order, which both Manual and Recency views honour
+    // (pinned rows still lead their block; this row stays ordinary).
+    function MoveToTopButton({ sessionId, useSessions, useWorkspaces, workspaces }) {
+      const move = React.useCallback(() => {
+        if (typeof sessionId !== 'string') return
+        const snap = workspaces && workspaces.list ? workspaces.list.getSnapshot() : null
+        if (snap === null || snap === undefined) return
+        const archived = new Set(snap.archivedSessionIds || [])
+        if (archived.has(sessionId)) return
+        const ws = (snap.items || []).find(w => (w.sessionIds || []).includes(sessionId))
+        if (ws === undefined) return
+        const members = (ws.sessionIds || []).filter(id => !archived.has(id))
+        const first = members.find(id => id !== sessionId)
+        // Already first (among non-archived members): nothing to do.
+        if (first === undefined || members[0] === sessionId) return
+        void workspaces.insertSessionBefore(ws.workspaceId, sessionId, first).catch(() => {})
+      }, [sessionId, workspaces])
+      return h('button', {
+        type: 'button',
+        className: 'dwhale-top-btn',
+        title: '移到顶部（不置顶）',
+        'aria-label': '移到顶部',
+        onClick: move,
+      }, h('span', {
+        className: 'dwhale-top-icon',
+        style: { backgroundImage: 'url("' + CHAT_ICON + '")' },
+      }))
+    }
+
     return {
       inject: ['slots'],
       apply(ctx) {
@@ -550,21 +668,24 @@ window.__ModuleLoader__.load({
           .dwhale-status-bubble {
             position:fixed; z-index:61; visibility:hidden;
             display:flex; align-items:center; gap:6px;
-            padding:5px 11px; border-radius:999px;
+            padding:7px 13px; border-radius:14px;
             transform:translate(-50%, -100%);
-            background:var(--dsw-alias-label-primary, #2b3550);
-            color:var(--dsw-alias-fill-primary, #fff);
-            font-size:11px; font-weight:500; line-height:1.2; letter-spacing:.01em; white-space:nowrap;
-            box-shadow:0 3px 12px rgba(30,60,100,.22); pointer-events:none;
+            background:var(--dsw-alias-fill-primary, #ffffff);
+            color:var(--dsw-alias-label-primary, #2b3550);
+            font-size:12px; font-weight:500; line-height:1.25; letter-spacing:.01em; white-space:nowrap;
+            border:1px solid var(--dsw-alias-border-default, rgba(120,140,180,.22));
+            box-shadow:0 4px 14px rgba(30,60,100,.16); pointer-events:none;
           }
+          /* Tail: a little triangle pointing down at the whale's head. */
           .dwhale-status-bubble::after {
-            content:''; position:absolute; left:50%; bottom:-4px; transform:translateX(-50%);
-            border-width:5px 5px 0; border-style:solid;
-            border-color:var(--dsw-alias-label-primary, #2b3550) transparent transparent transparent;
+            content:''; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+            border-width:6px 6px 0; border-style:solid;
+            border-color:var(--dsw-alias-fill-primary, #fff) transparent transparent transparent;
+            filter:drop-shadow(0 1px 0 rgba(120,140,180,.22));
           }
           .dwhale-status-dot {
             width:6px; height:6px; border-radius:50%;
-            background:#7fd1ff; animation:dwhale-dot-pulse 1.1s ease-in-out infinite;
+            background:#4a9eff; animation:dwhale-dot-pulse 1.1s ease-in-out infinite;
           }
           @keyframes dwhale-dot-pulse { 0%,100%{opacity:.45; transform:scale(.8)} 50%{opacity:1; transform:scale(1.15)} }
           .dwhale-video.dwhale-eating { filter:drop-shadow(0 5px 7px rgba(30,60,100,.3)) drop-shadow(0 0 10px rgba(90,160,240,.6)); }
@@ -660,6 +781,24 @@ window.__ModuleLoader__.load({
           /* Quick squash-and-pop on the swap so a hard cut reads as a deliberate motion. */
           .dwhale-pet-wrap.dwhale-pop { animation:dwhale-pop .3s cubic-bezier(.34,1.56,.64,1); }
           @keyframes dwhale-pop { 0%{transform:scale(1)} 45%{transform:scale(.86)} 100%{transform:scale(1)} }
+          /* 鲸鱼娘: hide the native pin hover button — pin now lives in "..." */
+          [data-slot="sidebar.workspaces.session.row.action"] button[aria-label="置顶会话"],
+          [data-slot="sidebar.workspaces.session.row.action"] button[aria-label="取消置顶"],
+          [data-slot="sidebar.workspaces.session.row.action"] button[aria-label="Pin session"],
+          [data-slot="sidebar.workspaces.session.row.action"] button[aria-label="Unpin session"] { display:none !important; }
+          /* 鲸鱼娘 "move to top": a small whale occupying the pin button's seat. */
+          .dwhale-top-btn {
+            flex:none; display:inline-flex; align-items:center; justify-content:center;
+            width:24px; height:24px; margin:-4px; padding:0; border:0; border-radius:var(--dsw-radius-xs, 6px);
+            background:transparent; cursor:pointer; color:var(--dsw-alias-label-tertiary, #81858c);
+          }
+          .dwhale-top-icon {
+            display:block; width:18px; height:18px;
+            background-size:contain; background-repeat:no-repeat; background-position:center;
+            opacity:.85; transition:opacity .15s ease, transform .15s ease;
+          }
+          .dwhale-top-btn:hover .dwhale-top-icon { opacity:1; transform:translateY(-1px); }
+          .dwhale-top-btn:focus-visible { outline:2px solid var(--dsw-alias-border-accent, #5a96e6); outline-offset:-2px; }
         `
         document.head.appendChild(style)
         ctx.effect(() => () => { style.remove() }, 'dwhale-ui: style')
@@ -667,6 +806,59 @@ window.__ModuleLoader__.load({
         const startSession = () => {
           const service = ctx.get('uiWorkspace')
           if (service && typeof service.startSession === 'function') service.startSession()
+        }
+
+        // 鲸鱼娘 integration: add a whale "move to top" button on each session
+        // row, and relocate the native pin action into the "..." menu.
+        const sessionsSvc = ctx.get('sessions')
+        const workspacesSvc = ctx.get('workspaces')
+        const contextMenusSvc = ctx.get('contextMenus')
+        const remoteAccessSvc = ctx.get('remoteAccess')
+
+        // Register the row hover button (order 300: after Archive 100 / Pin 200).
+        ctx.slots.inject('sidebar.workspaces.session.row.action', function* () {
+          yield ctx.slots.register({
+            name: 'sidebar.workspaces.session.row.action',
+            id: 'dwhale-move-top', order: 300,
+            inject: () => ({ workspaces: workspacesSvc }),
+          }, MoveToTopButton)
+        })
+
+        // Pin/unpin shared callbacks, mirroring ui-workspace's behaviour.
+        const getPinSnapshot = () => workspacesSvc === undefined || workspacesSvc.list === undefined
+          ? null : workspacesSvc.list.getSnapshot()
+        const canPin = (sessionId, pin) => {
+          if (remoteAccessSvc === undefined || typeof remoteAccessSvc.source !== 'function') return true
+          const src = remoteAccessSvc.source('session', sessionId, pin ? 'workspace/pinSession' : 'workspace/unpinSession')
+          return src === undefined || typeof src.getSnapshot !== 'function' || src.getSnapshot() !== false
+        }
+        const pinAction = (sessionId) => {
+          const snap = getPinSnapshot()
+          if (snap === null) return
+          const pinned = (snap.pinnedSessionIds || []).includes(sessionId)
+          if (!canPin(sessionId, !pinned)) return
+          const fn = pinned ? workspacesSvc.unpinSession : workspacesSvc.pinSession
+          if (typeof fn !== 'function') return
+          void fn.call(workspacesSvc, sessionId).catch(() => {})
+        }
+        // Mirror the workspace menu's pin row inside the shared "..." menu.
+        if (contextMenusSvc !== undefined && typeof contextMenusSvc.register === 'function') {
+          ctx.effect(() => contextMenusSvc.register({
+            id: 'whale.pin', target: 'session', order: 50,
+            observe: ({ sessionId }) => workspacesSvc === undefined || workspacesSvc.list === undefined ? [] : [workspacesSvc.list],
+            resolve: ({ sessionId }) => {
+              const snap = getPinSnapshot()
+              if (snap === null) return []
+              const pinned = (snap.pinnedSessionIds || []).includes(sessionId)
+              const archived = (snap.archivedSessionIds || []).includes(sessionId)
+              if (archived || !canPin(sessionId, !pinned)) return []
+              return [{
+                id: 'pin',
+                label: pinned ? '取消置顶' : '置顶会话',
+                run: () => pinAction(sessionId),
+              }]
+            },
+          }), 'dwhale-ui: session pin in ... menu')
         }
         ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.inject('sidebar.brand.name', function* () {
           yield ctx.slots.register({ name: 'sidebar.brand.mark', id: 'dwhale-mark', priority: -100, order: -100, inject: () => ({ startSession }) }, WhaleMark)
