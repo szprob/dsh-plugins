@@ -668,11 +668,11 @@ window.__ModuleLoader__.load({
           .dwhale-status-bubble {
             position:fixed; z-index:61; visibility:hidden;
             display:flex; align-items:center; gap:6px;
-            padding:7px 13px; border-radius:14px;
+            padding:8px 15px; border-radius:15px;
             transform:translate(-50%, -100%);
             background:var(--dsw-alias-fill-primary, #ffffff);
             color:var(--dsw-alias-label-primary, #2b3550);
-            font-size:12px; font-weight:500; line-height:1.25; letter-spacing:.01em; white-space:nowrap;
+            font-size:14px; font-weight:500; line-height:1.25; letter-spacing:.01em; white-space:nowrap;
             border:1px solid var(--dsw-alias-border-default, rgba(120,140,180,.22));
             box-shadow:0 4px 14px rgba(30,60,100,.16); pointer-events:none;
           }
