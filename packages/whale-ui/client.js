@@ -140,47 +140,126 @@ window.__ModuleLoader__.load({
           panel.replaceChildren()
           const title = document.createElement('div')
           title.className = 'dwhale-ctl-title'
-          title.textContent = '🐋 Whale Panel'
+          title.textContent = '🐋 当前会话'
           panel.appendChild(title)
+
+          // ---- Session facts: title / cwd / model ----
           const sidEl = document.querySelector('[data-conversation-session]')
           const sid = sidEl === null ? '' : (sidEl.getAttribute('data-conversation-session') || '')
-          const wrap = document.createElement('div')
-          wrap.className = 'dwhale-ctl-group'
-          for (const c of QUICK_START) {
-            const b = document.createElement('button')
-            b.type = 'button'
-            b.textContent = `${c.icon} ${c.label}`
-            b.addEventListener('click', () => {
-              window.dispatchEvent(new CustomEvent(QUICK_PROMPT_EVENT, { detail: { prompt: c.prompt } }))
-              panel.style.display = 'none'
-            })
-            wrap.appendChild(b)
+          // Session title comes from the sidebar's active row.
+          let sessionTitle = ''
+          const activeRow = document.querySelector('[data-session-active="true"], [class*="_sessionRow"][aria-current="page"]')
+          if (activeRow !== null) sessionTitle = (activeRow.textContent || '').trim().split('\n')[0]
+          if (sessionTitle === '') sessionTitle = '当前会话'
+          // Model id from the composer's model selector.
+          let modelName = ''
+          const modelEl = document.querySelector('[data-model-id]')
+          if (modelEl !== null) modelName = modelEl.getAttribute('data-model-id') || ''
+          // Working directory from the composer's workspace chip.
+          let cwd = ''
+          const wsEl = document.querySelector('[data-composer-card] [aria-label*="workspace" i], [data-composer-card] [aria-label*="工作区"]')
+          if (wsEl !== null) cwd = (wsEl.getAttribute('title') || wsEl.textContent || '').trim()
+
+          const info = document.createElement('div')
+          info.className = 'dwhale-ctl-info'
+          const addRow = (label, value, copyValue) => {
+            if (value === '') return
+            const row = document.createElement('div')
+            row.className = 'dwhale-ctl-info-row'
+            const k = document.createElement('span')
+            k.className = 'dwhale-ctl-info-key'
+            k.textContent = label
+            const v = document.createElement('span')
+            v.className = 'dwhale-ctl-info-val'
+            v.textContent = value
+            v.title = value
+            row.appendChild(k)
+            row.appendChild(v)
+            if (copyValue !== undefined) {
+              const c = document.createElement('button')
+              c.type = 'button'
+              c.className = 'dwhale-ctl-mini'
+              c.textContent = '复制'
+              c.addEventListener('click', () => {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                  navigator.clipboard.writeText(copyValue).catch(() => {})
+                }
+              })
+              row.appendChild(c)
+            }
+            info.appendChild(row)
           }
-          panel.appendChild(wrap)
-          const row = document.createElement('div')
-          row.className = 'dwhale-ctl-row'
-          const newChat = document.createElement('button')
-          newChat.type = 'button'
-          newChat.textContent = 'New Chat'
-          newChat.addEventListener('click', () => {
-            const mark = document.querySelector('.dwhale-mark-btn')
-            if (mark !== null) mark.click()
+          addRow('标题', sessionTitle, sessionTitle === '当前会话' ? undefined : sessionTitle)
+          if (cwd !== '') addRow('目录', cwd)
+          if (modelName !== '') addRow('模型', modelName)
+          if (sid !== '') addRow('会话 ID', sid, sid)
+          panel.appendChild(info)
+
+          // ---- Actions ----
+          const actions = document.createElement('div')
+          actions.className = 'dwhale-ctl-row'
+
+          // Open the working directory via DSH's own "Open in" header menu, so
+          // the Host resolves the real file manager instead of us guessing.
+          if (cwd !== '') {
+            const openDir = document.createElement('button')
+            openDir.type = 'button'
+            openDir.textContent = '📂 在 Finder 中打开目录'
+            openDir.addEventListener('click', () => {
+              panel.style.display = 'none'
+              // The header More button exposes the native "Open in" submenu.
+              const more = document.querySelector('[aria-label="更多"], [aria-label="More"], [data-session-header-more]')
+              if (more !== null) more.click()
+            })
+            actions.appendChild(openDir)
+          }
+
+          // Scroll the conversation to top / bottom.
+          const scrollTo = (where) => {
+            const box = document.querySelector('[data-conversation-scroll]')
+            if (box === null) return
+            box.scrollTo({ top: where === 'top' ? 0 : box.scrollHeight, behavior: 'smooth' })
+            panel.style.display = 'none'
+          }
+          const toTop = document.createElement('button')
+          toTop.type = 'button'
+          toTop.textContent = '↑ 回到顶部'
+          toTop.addEventListener('click', () => scrollTo('top'))
+          actions.appendChild(toTop)
+          const toBottom = document.createElement('button')
+          toBottom.type = 'button'
+          toBottom.textContent = '↓ 回到底部'
+          toBottom.addEventListener('click', () => scrollTo('bottom'))
+          actions.appendChild(toBottom)
+
+          // Copy the last assistant reply. Chat nodes carry data-chat-flow-kind;
+          // assistant text nodes are the ones with markdown content.
+          const copyLast = document.createElement('button')
+          copyLast.type = 'button'
+          copyLast.textContent = '📋 复制最后一条回复'
+          copyLast.addEventListener('click', () => {
+            const nodes = document.querySelectorAll('[data-conversation-scroll] [data-chat-flow-kind]')
+            let text = ''
+            for (let i = nodes.length - 1; i >= 0; i--) {
+              const kind = nodes[i].getAttribute('data-chat-flow-kind') || ''
+              if (!/assistant|markdown|message/i.test(kind)) continue
+              const t = (nodes[i].textContent || '').trim()
+              if (t !== '') { text = t; break }
+            }
+            // Fallback: last non-empty node in the transcript.
+            if (text === '') {
+              for (let i = nodes.length - 1; i >= 0; i--) {
+                const t = (nodes[i].textContent || '').trim()
+                if (t !== '') { text = t; break }
+              }
+            }
+            if (text !== '' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              navigator.clipboard.writeText(text).catch(() => {})
+            }
             panel.style.display = 'none'
           })
-          row.appendChild(newChat)
-          if (sid !== '') {
-            const copy = document.createElement('button')
-            copy.type = 'button'
-            copy.textContent = 'Copy Session ID'
-            copy.addEventListener('click', () => {
-              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-                navigator.clipboard.writeText(sid).catch(() => {})
-              }
-              panel.style.display = 'none'
-            })
-            row.appendChild(copy)
-          }
-          panel.appendChild(row)
+          actions.appendChild(copyLast)
+          panel.appendChild(actions)
         }
         hotzone.addEventListener('click', (e) => {
           e.stopPropagation()
@@ -586,27 +665,63 @@ window.__ModuleLoader__.load({
     }
 
 
-    // ---- Session-row "move to top" whale (integrated into 鲸鱼娘) ----
-    // The row strip owns clicks, so this button only needs to act; no stopPropagation.
-    // It moves the session to the head of its own account's saved order WITHOUT
-    // pinning it: Host insertSessionBefore(workspaceId, sessionId, firstId) writes
-    // the durable workspace order, which both Manual and Recency views honour
-    // (pinned rows still lead their block; this row stays ordinary).
-    function MoveToTopButton({ sessionId, useSessions, useWorkspaces, workspaces }) {
+    // ---- Session-row "移到顶部" whale (part of 鲸鱼娘) ----
+    // Brings the session to the head of its group's visible order WITHOUT
+    // pinning it: no pin marker, nothing "钉在那边". The sidebar's manual order
+    // is browser-local, so this drives the very store actions the drag-reorder
+    // uses: switch to Manual (seeding every account from the live snapshots),
+    // then front the session in its group and in the flat account.
+    const FLAT_ORDER_KEY = '__flat_session_order__'
+
+    function MoveToTopButton({ sessionId, workspaces, uiWorkspace, sessions }) {
       const move = React.useCallback(() => {
-        if (typeof sessionId !== 'string') return
-        const snap = workspaces && workspaces.list ? workspaces.list.getSnapshot() : null
-        if (snap === null || snap === undefined) return
-        const archived = new Set(snap.archivedSessionIds || [])
+        if (typeof sessionId !== 'string' || sessionId === '') return
+        const view = uiWorkspace && uiWorkspace.view
+        if (view === null || view === undefined) return
+        if (typeof view.setOrderBy !== 'function' || typeof view.pinSessionOrder !== 'function') return
+        const wsSnap = workspaces && workspaces.list && typeof workspaces.list.getSnapshot === 'function'
+          ? workspaces.list.getSnapshot() : null
+        const ssSnap = sessions && sessions.list && typeof sessions.list.getSnapshot === 'function'
+          ? sessions.list.getSnapshot() : null
+        if (wsSnap === null || ssSnap === null) return
+        const archived = new Set(wsSnap.archivedSessionIds || [])
         if (archived.has(sessionId)) return
-        const ws = (snap.items || []).find(w => (w.sessionIds || []).includes(sessionId))
-        if (ws === undefined) return
-        const members = (ws.sessionIds || []).filter(id => !archived.has(id))
-        const first = members.find(id => id !== sessionId)
-        // Already first (among non-archived members): nothing to do.
-        if (first === undefined || members[0] === sessionId) return
-        void workspaces.insertSessionBefore(ws.workspaceId, sessionId, first).catch(() => {})
-      }, [sessionId, workspaces])
+        const items = wsSnap.items || []
+        const owner = items.find(w => (w.sessionIds || []).includes(sessionId))
+        // Sessions outside every Workspace live in the browser's "Ungrouped"
+        // account, whose key is the empty string (UNGROUPED_KEY).
+        const groupKey = owner === undefined ? '' : owner.workspaceId
+        // Already leading its group's visible rows? Nothing to do.
+        const groupVisible = (owner === undefined
+          ? (ssSnap.ids || []).filter(id => ssSnap.byId && ssSnap.byId[id])
+          : (owner.sessionIds || [])
+        ).filter(id => !archived.has(id))
+        if (groupVisible[0] === sessionId) return
+        // Seed every account with the order the browser is showing right now.
+        const domOrder = [...document.querySelectorAll('[data-row-key^="session:"]')]
+          .map(el => (el.getAttribute('data-row-key') || '').slice('session:'.length))
+          .filter(id => id !== '')
+        const accounted = new Set(items.flatMap(w => w.sessionIds || []))
+        const initialOrders = {}
+        for (const w of items) {
+          initialOrders[w.workspaceId] = (w.sessionIds || []).filter(id => !archived.has(id))
+        }
+        initialOrders[''] = (ssSnap.ids || []).filter(id => ssSnap.byId && ssSnap.byId[id] && !accounted.has(id))
+        initialOrders[FLAT_ORDER_KEY] = domOrder.length > 0 ? domOrder : (ssSnap.ids || [])
+        try {
+          view.setOrderBy('manual', initialOrders)
+          view.pinSessionOrder(sessionId, [groupKey, FLAT_ORDER_KEY], {
+            members: initialOrders,
+            summaries: ssSnap.byId,
+            rowState: {
+              pinnedSessionIds: wsSnap.pinnedSessionIds || [],
+              archivedSessionIds: wsSnap.archivedSessionIds || [],
+            },
+          })
+        } catch (error) {
+          console.warn('dwhale move-to-top failed:', error)
+        }
+      }, [sessionId, workspaces, uiWorkspace, sessions])
       return h('button', {
         type: 'button',
         className: 'dwhale-top-btn',
@@ -734,21 +849,33 @@ window.__ModuleLoader__.load({
           }
           .dwhale-ctl-panel {
             position:fixed; z-index:120; display:flex; flex-direction:column; gap:10px;
-            width:210px; padding:14px; border-radius:14px;
-            background:var(--dsw-alias-fill-secondary, #f2f6fb);
+            width:248px; padding:14px; border-radius:14px;
+            background:var(--dsw-alias-fill-primary, #fff);
             color:var(--dsw-alias-label-primary, #2b3550);
             border:1px solid var(--dsw-alias-border-default, #e2e8f0);
             box-shadow:0 8px 28px rgba(20,40,80,.22);
           }
           .dwhale-ctl-title { font-size:14px; font-weight:700; }
-          .dwhale-ctl-group { display:flex; flex-direction:column; gap:5px; }
+          .dwhale-ctl-info { display:flex; flex-direction:column; gap:6px; }
+          .dwhale-ctl-info-row { display:flex; align-items:center; gap:6px; min-width:0; }
+          .dwhale-ctl-info-key { flex:none; font-size:11px; color:var(--dsw-alias-label-tertiary, #98a2b3); }
+          .dwhale-ctl-info-val {
+            flex:1; min-width:0; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+            color:var(--dsw-alias-label-primary, #2b3550);
+          }
+          .dwhale-ctl-mini {
+            flex:none; padding:2px 7px; border:0; border-radius:6px; cursor:pointer;
+            background:var(--dsw-alias-fill-secondary, #eef3fa); color:var(--dsw-alias-label-secondary, #5a6b85);
+            font-size:10px; line-height:1.6;
+          }
+          .dwhale-ctl-mini:hover { background:var(--dsw-alias-fill-tertiary, #e2ebf7); }
           .dwhale-ctl-row { display:flex; flex-direction:column; gap:5px; border-top:1px solid var(--dsw-alias-border-default, #e2e8f0); padding-top:8px; }
-          .dwhale-ctl-group button, .dwhale-ctl-row button {
+          .dwhale-ctl-row button {
             text-align:left; padding:7px 10px; border:0; border-radius:9px; cursor:pointer;
-            background:var(--dsw-alias-fill-primary, #fff); color:inherit; font-size:13px;
+            background:var(--dsw-alias-fill-secondary, #f2f6fb); color:inherit; font-size:13px;
             transition:background .15s ease;
           }
-          .dwhale-ctl-group button:hover, .dwhale-ctl-row button:hover { background:var(--dsw-alias-fill-tertiary, #e8f1fb); }
+          .dwhale-ctl-row button:hover { background:var(--dsw-alias-fill-tertiary, #e8f1fb); }
           /* Walker: a real walk-cycle video, confined to the composer card.
              It paces left<->right under the composer box and flips at the ends. */
           .dwhale-walker {
@@ -808,58 +935,24 @@ window.__ModuleLoader__.load({
           if (service && typeof service.startSession === 'function') service.startSession()
         }
 
-        // 鲸鱼娘 integration: add a whale "move to top" button on each session
-        // row, and relocate the native pin action into the "..." menu.
+        // 鲸鱼娘 integration on the session list:
+        //   1) a small whale "移到顶部" button in the hover strip (sits where the
+        //      native pin button was);
+        //   2) the native pin hover button is hidden by CSS, because pinning is
+        //      already offered by the built-in "..." menu (session.pin).
+        // The button only reorders the browser-local saved order; it never pins.
         const sessionsSvc = ctx.get('sessions')
         const workspacesSvc = ctx.get('workspaces')
-        const contextMenusSvc = ctx.get('contextMenus')
-        const remoteAccessSvc = ctx.get('remoteAccess')
+        const uiWorkspaceSvc = ctx.get('uiWorkspace')
 
-        // Register the row hover button (order 300: after Archive 100 / Pin 200).
         ctx.slots.inject('sidebar.workspaces.session.row.action', function* () {
           yield ctx.slots.register({
             name: 'sidebar.workspaces.session.row.action',
-            id: 'dwhale-move-top', order: 300,
-            inject: () => ({ workspaces: workspacesSvc }),
+            id: 'dwhale-move-top', order: 200,
+            inject: () => ({ workspaces: workspacesSvc, uiWorkspace: uiWorkspaceSvc, sessions: sessionsSvc }),
           }, MoveToTopButton)
         })
 
-        // Pin/unpin shared callbacks, mirroring ui-workspace's behaviour.
-        const getPinSnapshot = () => workspacesSvc === undefined || workspacesSvc.list === undefined
-          ? null : workspacesSvc.list.getSnapshot()
-        const canPin = (sessionId, pin) => {
-          if (remoteAccessSvc === undefined || typeof remoteAccessSvc.source !== 'function') return true
-          const src = remoteAccessSvc.source('session', sessionId, pin ? 'workspace/pinSession' : 'workspace/unpinSession')
-          return src === undefined || typeof src.getSnapshot !== 'function' || src.getSnapshot() !== false
-        }
-        const pinAction = (sessionId) => {
-          const snap = getPinSnapshot()
-          if (snap === null) return
-          const pinned = (snap.pinnedSessionIds || []).includes(sessionId)
-          if (!canPin(sessionId, !pinned)) return
-          const fn = pinned ? workspacesSvc.unpinSession : workspacesSvc.pinSession
-          if (typeof fn !== 'function') return
-          void fn.call(workspacesSvc, sessionId).catch(() => {})
-        }
-        // Mirror the workspace menu's pin row inside the shared "..." menu.
-        if (contextMenusSvc !== undefined && typeof contextMenusSvc.register === 'function') {
-          ctx.effect(() => contextMenusSvc.register({
-            id: 'whale.pin', target: 'session', order: 50,
-            observe: ({ sessionId }) => workspacesSvc === undefined || workspacesSvc.list === undefined ? [] : [workspacesSvc.list],
-            resolve: ({ sessionId }) => {
-              const snap = getPinSnapshot()
-              if (snap === null) return []
-              const pinned = (snap.pinnedSessionIds || []).includes(sessionId)
-              const archived = (snap.archivedSessionIds || []).includes(sessionId)
-              if (archived || !canPin(sessionId, !pinned)) return []
-              return [{
-                id: 'pin',
-                label: pinned ? '取消置顶' : '置顶会话',
-                run: () => pinAction(sessionId),
-              }]
-            },
-          }), 'dwhale-ui: session pin in ... menu')
-        }
         ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.inject('sidebar.brand.name', function* () {
           yield ctx.slots.register({ name: 'sidebar.brand.mark', id: 'dwhale-mark', priority: -100, order: -100, inject: () => ({ startSession }) }, WhaleMark)
           yield ctx.slots.register({ name: 'sidebar.brand.name', id: 'dwhale-name', priority: -100, order: -100, inject: () => ({ startSession }) }, WhaleBrandName)
