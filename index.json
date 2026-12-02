@@ -50,11 +50,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796197710,
+          "publishTimestamp": 1796197797,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "9b2e67b51015caa58acfc11ebaaf3e0c2dc004de",
+            "commit": "0a65e0cc66f4a9dd82bb8c0df0e3d1d016b51618",
             "path": "packages/eye-care"
           },
           "engines": {
@@ -96,11 +96,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796197710,
+          "publishTimestamp": 1796197797,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "9b2e67b51015caa58acfc11ebaaf3e0c2dc004de",
+            "commit": "0a65e0cc66f4a9dd82bb8c0df0e3d1d016b51618",
             "path": "packages/whale-ui"
           },
           "engines": {
