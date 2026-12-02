@@ -575,7 +575,7 @@ window.__ModuleLoader__.load({
           .dwhale-quick { display:flex; align-items:flex-end; justify-content:center; gap:18px; padding:4px; }
           .dwhale-quick-whale {
             position:relative; display:flex; flex-direction:column; align-items:center;
-            width:170px; padding-top:56px;
+            width:170px; padding-top:42px;
           }
           .dwhale-quick-bubble {
             position:absolute; top:0; left:50%; transform:translateX(-50%);
