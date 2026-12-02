@@ -73,9 +73,15 @@ window.__ModuleLoader__.load({
       }, h(Pet, { src: V_HUM, reaction: V_HAPPY, className: 'dwhale-mark' }))
     }
 
-    function WhaleBrandName() {
+    function WhaleBrandName(props) {
+      const start = props && props.startSession
       return h('span', { className: 'dwhale-brand-name' },
-        h('span', { className: 'dwhale-brand-title' }, '探索未至之境'))
+        h('button', {
+          type: 'button', className: 'dwhale-brand-bubble',
+          title: 'New Chat', 'aria-label': 'New Chat',
+          onClick: (e) => { if (typeof start === 'function') { e.stopPropagation(); start() } },
+        }, 'New Chat')
+      )
     }
 
     // 2)+3) Hero: two animated whales flanking the title.
@@ -306,11 +312,26 @@ window.__ModuleLoader__.load({
           }
           [class*="_newSessionRow"] { display:none !important; }
           [class*="_logoRow"]:has(.dwhale-mark-btn) { height:116px !important; overflow:visible !important; }
-          [class*="_brand"]:has(.dwhale-mark-btn) { overflow:visible !important; height:auto !important; min-height:108px !important; gap:12px !important; }
-          [class*="_brandIdentity"]:has(.dwhale-mark-btn) { height:auto !important; gap:12px !important; width:100% !important; }
+          [class*="_brand"]:has(.dwhale-mark-btn) { overflow:visible !important; height:auto !important; min-height:108px !important; gap:2px !important; }
+          [class*="_brandIdentity"]:has(.dwhale-mark-btn) { height:auto !important; gap:2px !important; width:100% !important; }
           [class*="_brandMark"]:has(.dwhale-mark-btn) { height:auto !important; }
-          .dwhale-brand-name { display:flex; align-items:center; min-width:0; white-space:nowrap; }
-          .dwhale-brand-title { font-size:17px; font-weight:600; line-height:1.2; color:var(--dsw-alias-label-primary, #2b3550); overflow:hidden; text-overflow:ellipsis; }
+          .dwhale-brand-name { display:flex; align-items:center; min-width:0; white-space:nowrap; margin-left:-10px; }
+          .dwhale-brand-bubble {
+            position:relative; display:inline-flex; align-items:center; justify-content:center;
+            padding:10px 20px; border:0; border-radius:20px; cursor:pointer;
+            font-size:19px; font-weight:600; line-height:1.2;
+            color:var(--dsw-alias-label-primary, #2b3550);
+            background:var(--dsw-alias-fill-secondary, #e8f1fb);
+            box-shadow:0 2px 8px rgba(30,60,100,.14);
+            transition:transform .15s ease, box-shadow .15s ease;
+          }
+          .dwhale-brand-bubble::after {
+            content:''; position:absolute; left:-7px; top:50%; transform:translateY(-50%);
+            border-width:7px 7px 7px 0; border-style:solid;
+            border-color:transparent var(--dsw-alias-fill-secondary, #e8f1fb) transparent transparent;
+          }
+          .dwhale-brand-bubble:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(30,60,100,.22); }
+          .dwhale-brand-bubble:active { transform:translateY(0); box-shadow:0 1px 4px rgba(30,60,100,.18); }
           .dwhale-mark-btn { display:flex; align-items:center; justify-content:center; width:108px; height:108px; padding:0; border:0; background:transparent; cursor:pointer; overflow:visible; flex:none; }
           .dwhale-mark { display:block; width:108px; height:108px; object-fit:contain; }
           [class*="_titleGroup"] { display:none !important; }
@@ -384,7 +405,7 @@ window.__ModuleLoader__.load({
         }
         ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.inject('sidebar.brand.name', function* () {
           yield ctx.slots.register({ name: 'sidebar.brand.mark', id: 'dwhale-mark', priority: -100, order: -100, inject: () => ({ startSession }) }, WhaleMark)
-          yield ctx.slots.register({ name: 'sidebar.brand.name', id: 'dwhale-name', priority: -100, order: -100 }, WhaleBrandName)
+          yield ctx.slots.register({ name: 'sidebar.brand.name', id: 'dwhale-name', priority: -100, order: -100, inject: () => ({ startSession }) }, WhaleBrandName)
         }))
         ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({
           name: 'conversation.hero.brand.mark', id: 'dwhale-hero', priority: -100, order: -100,
