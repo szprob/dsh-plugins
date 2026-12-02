@@ -84,14 +84,10 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // 2)+3) Hero: two animated whales flanking the quick-start cards.
+    // 2)+3) Hero: four animated whales, one per quick-start task.
     function WhaleHeroMark(props) {
       return h('span', null,
-        h('span', { className: 'dwhale-hero-row' },
-          h(Pet, { src: V_LOOK, reaction: V_HAPPY, className: 'dwhale-hero dwhale-hero-left' }),
-          h(QuickCards),
-          h(Pet, { src: V_PLAY, reaction: V_SHY, className: 'dwhale-hero dwhale-hero-right' })
-        ),
+        h(QuickWhales),
         // A little whale pacing back and forth below the composer, only on the
         // new-session (hero) page — this component unmounts once a session opens.
         h('video', {
@@ -455,30 +451,34 @@ window.__ModuleLoader__.load({
       return h('span', { ref: anchor, className: 'dwhale-probe', 'aria-hidden': true })
     }
 
-    // 5) Quick-start cards rendered under the "探索未至之境" home headline.
-    // The headline slot is root-scoped (no inputActions), so cards dispatch a
-    // window event; QuickPromptBridge in the session-scope input dock fills the draft.
+    // 5) Quick-start whales on the blank home: one mascot per task, each with
+    // a speech bubble above its head. Clicking the whale OR the bubble fires
+    // the prompt. The headline slot is root-scoped (no inputActions), so we
+    // dispatch a window event; QuickPromptBridge fills the draft.
     const QUICK_PROMPT_EVENT = 'dwhale:quick-prompt'
     const QUICK_START = [
-      { icon: '✎', label: '写周报', hint: 'Weekly report', prompt: '帮我根据这周的工作内容写一份周报，包含进展、Doing 和 To do 三部分。' },
-      { icon: '⌕', label: '解释代码', hint: 'Explain code', prompt: '解释一下当前目录下的这段代码：它是做什么的，关键点在哪里？' },
-      { icon: '▤', label: '总结目录', hint: 'Summarize repo', prompt: '总结一下当前工作目录的结构和主要内容，列出关键文件。' },
-      { icon: '↻', label: '同步代码', hint: 'Git sync', prompt: '帮我同步所有项目代码：commit 未提交的改动，pull --rebase 后再 push。' },
+      { label: '写周报', hint: 'Weekly report', src: V_LOOK, reaction: V_HAPPY, prompt: '帮我根据这周的工作内容写一份周报，包含进展、Doing 和 To do 三部分。' },
+      { label: '解释代码', hint: 'Explain code', src: V_HUM, reaction: V_HAPPY, prompt: '解释一下当前目录下的这段代码：它是做什么的，关键点在哪里？' },
+      { label: '总结目录', hint: 'Summarize repo', src: V_PLAY, reaction: V_SHY, prompt: '总结一下当前工作目录的结构和主要内容，列出关键文件。' },
+      { label: '同步代码', hint: 'Git sync', src: V_SHY, reaction: V_HAPPY, prompt: '帮我同步所有项目代码：commit 未提交的改动，pull --rebase 后再 push。' },
     ]
-    function QuickCards() {
+    function QuickWhales() {
       const fire = (prompt) => window.dispatchEvent(new CustomEvent(QUICK_PROMPT_EVENT, { detail: { prompt } }))
       return h('div', { className: 'dwhale-quick' },
-        h('div', { className: 'dwhale-quick-heading' }, '我能帮你做点什么？'),
-        h('div', { className: 'dwhale-quick-grid' },
-          QUICK_START.map((c) =>
+        QUICK_START.map((c) =>
+          h('div', { key: c.label, className: 'dwhale-quick-whale' },
             h('button', {
-              key: c.label, type: 'button', className: 'dwhale-quick-card',
+              type: 'button', className: 'dwhale-quick-bubble',
               title: c.prompt, onClick: () => fire(c.prompt),
             },
-              h('span', { className: 'dwhale-quick-icon' }, c.icon),
-              h('span', { className: 'dwhale-quick-label' }, c.label),
-              h('span', { className: 'dwhale-quick-hint' }, c.hint)
-            )
+              h('span', { className: 'dwhale-quick-bubble-label' }, c.label),
+              h('span', { className: 'dwhale-quick-bubble-hint' }, c.hint)
+            ),
+            h(Pet, {
+              src: c.src, reaction: c.reaction,
+              className: 'dwhale-quick-pet',
+              onClick: () => fire(c.prompt),
+            })
           )
         )
       )
@@ -538,8 +538,6 @@ window.__ModuleLoader__.load({
           .dwhale-mark-btn { display:flex; align-items:center; justify-content:center; width:108px; height:108px; padding:0; border:0; background:transparent; cursor:pointer; overflow:visible; flex:none; }
           .dwhale-mark { display:block; width:108px; height:108px; object-fit:contain; }
           [class*="_titleGroup"] { display:none !important; }
-          .dwhale-hero-row { display:inline-flex; align-items:center; gap:26px; white-space:nowrap; }
-          .dwhale-hero { display:block; width:168px; height:168px; object-fit:contain; filter:drop-shadow(0 5px 8px rgba(20,50,90,.22)); }
           .dwhale-hero-title { display:none; }
           .dwhale-probe { display:none; }
           [data-dwhale-primary] { position:relative !important; overflow:visible !important; width:38px !important; height:38px !important; background:transparent !important; border:0 !important; box-shadow:none !important; isolation:auto !important; }
@@ -575,34 +573,30 @@ window.__ModuleLoader__.load({
             display:inline-block; width:16px; height:16px; flex:none;
             background-size:contain; background-repeat:no-repeat; background-position:center;
           }
-          .dwhale-quick { display:flex; flex-direction:column; align-items:center; gap:16px; padding:4px; }
-          .dwhale-quick-heading {
-            font-size:14px; font-weight:400; letter-spacing:.08em;
-            color:var(--dsw-alias-label-tertiary, #98a2b3); white-space:nowrap;
+          .dwhale-quick { display:flex; align-items:flex-end; justify-content:center; gap:18px; padding:4px; }
+          .dwhale-quick-whale {
+            position:relative; display:flex; flex-direction:column; align-items:center;
+            width:150px; padding-top:44px;
           }
-          .dwhale-quick-grid {
-            display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;
-          }
-          .dwhale-quick-card {
-            display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:3px;
-            width:132px; height:84px; padding:12px 14px; text-align:left;
-            border:1px solid var(--dsw-alias-border-default, rgba(120,140,180,.18)); border-radius:14px;
-            background:var(--dsw-alias-fill-secondary, rgba(255,255,255,.55));
+          .dwhale-quick-bubble {
+            position:absolute; top:0; left:50%; transform:translateX(-50%);
+            display:flex; flex-direction:column; align-items:center; gap:1px;
+            padding:6px 12px; border:0; border-radius:14px; cursor:pointer;
+            background:var(--dsw-alias-fill-secondary, #e8f1fb);
             color:var(--dsw-alias-label-primary, #2b3550);
-            backdrop-filter:blur(6px);
-            box-shadow:0 2px 10px rgba(40,70,120,.05);
-            cursor:pointer; white-space:nowrap;
-            transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+            white-space:nowrap; box-shadow:0 3px 10px rgba(40,70,120,.12);
+            transition:transform .18s ease, box-shadow .18s ease;
           }
-          .dwhale-quick-card:hover {
-            transform:translateY(-3px);
-            border-color:var(--dsw-alias-border-accent, rgba(90,150,230,.5));
-            box-shadow:0 8px 22px rgba(40,70,120,.14);
+          .dwhale-quick-bubble::after {
+            content:''; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+            border-width:6px 6px 0; border-style:solid;
+            border-color:var(--dsw-alias-fill-secondary, #e8f1fb) transparent transparent transparent;
           }
-          .dwhale-quick-card:active { transform:translateY(-1px); }
-          .dwhale-quick-icon { font-size:19px; line-height:1; color:var(--dsw-alias-label-accent, #5a96e6); }
-          .dwhale-quick-label { font-size:14px; font-weight:500; letter-spacing:.02em; }
-          .dwhale-quick-hint { font-size:10px; font-weight:400; letter-spacing:.03em; color:var(--dsw-alias-label-tertiary, #a3adbd); }
+          .dwhale-quick-bubble:hover { transform:translateX(-50%) translateY(-2px); box-shadow:0 6px 16px rgba(40,70,120,.2); }
+          .dwhale-quick-bubble-label { font-size:14px; font-weight:600; line-height:1.2; }
+          .dwhale-quick-bubble-hint { font-size:10px; font-weight:400; color:var(--dsw-alias-label-tertiary, #a3adbd); }
+          .dwhale-quick-pet { display:block; width:140px; height:140px; }
+          .dwhale-quick-pet > video { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 5px 8px rgba(20,50,90,.18)); }
 
           video.dwhale-nick-whale, video.dwhale-spinner-whale { display:none !important; }
           svg[data-state="ongoing"] { width:16px !important; height:16px !important; }
