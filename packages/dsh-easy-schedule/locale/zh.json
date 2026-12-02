@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "简易定时任务",
+    "description": "WorkBuddy / Qoder 风格的定时任务：用自然语言说明什么时候做什么，由 DSH 内置调度引擎定时执行。提供创建、列表、查看、修改、立即运行五个工具。",
+    "detail": "docs/DETAIL.md"
+  }
+}

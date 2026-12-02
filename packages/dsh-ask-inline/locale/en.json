@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Inline question answers",
+    "description": "While the agent asks a question, keep answering in the chat input: answer part of the questions, skip the rest, or just type your own text. The question card stays visible above the input.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -20,6 +20,132 @@
   },
   "plugins": [
     {
+      "name": "dsh-ask-inline",
+      "title": {
+        "en": "Inline question answers",
+        "zh": "提问时保留输入框"
+      },
+      "description": {
+        "en": "While the agent asks a question, keep answering in the chat input: answer part of the questions, skip the rest, or just type your own text. The question card stays visible above the input.",
+        "zh": "Agent 提问时不再独占输入框：问题卡片显示在输入框上方，可以只回答部分问题、跳过其余，也可以什么都不选直接输入自己的文字。"
+      },
+      "author": "songze",
+      "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-ask-inline",
+      "repository": {
+        "url": "https://github.com/szprob/dsh-plugins",
+        "directory": "packages/dsh-ask-inline"
+      },
+      "metadata": {
+        "category": "appearance",
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796197807,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/szprob/dsh-plugins",
+            "commit": "ee29eaba194a0949ee0da857dd2c5ce9a3953fe8",
+            "path": "packages/dsh-ask-inline"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        }
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0YjdjZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2I1Y2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHg9IjEwIiB5PSIxMSIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0xNyAyMGgyME0xNyAyN2gxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjg1Ii8+CiAgPHJlY3QgeD0iMTAiIHk9IjQyIiB3aWR0aD0iNDQiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOTUiLz4KICA8cGF0aCBkPSJNMTcgNDhoMjIiIHN0cm9rZT0iIzRiN2NmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg=="
+    },
+    {
+      "name": "dsh-easy-schedule",
+      "title": {
+        "en": "Easy schedule",
+        "zh": "简易定时任务"
+      },
+      "description": {
+        "en": "WorkBuddy/Qoder-style scheduled tasks: say when and what in plain language; DSH's built-in scheduler runs it. Provides create, list, view, edit and run-now tools.",
+        "zh": "WorkBuddy / Qoder 风格的定时任务：用自然语言说明什么时候做什么，由 DSH 内置调度引擎定时执行。提供创建、列表、查看、修改、立即运行五个工具。"
+      },
+      "author": "songze",
+      "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-easy-schedule",
+      "repository": {
+        "url": "https://github.com/szprob/dsh-plugins",
+        "directory": "packages/dsh-easy-schedule"
+      },
+      "metadata": {
+        "category": "appearance",
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1796197807,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/szprob/dsh-plugins",
+            "commit": "ee29eaba194a0949ee0da857dd2c5ce9a3953fe8",
+            "path": "packages/dsh-easy-schedule"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        }
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0YjdjZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2I1Y2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPgogIDxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjE5IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSI5MCAzMCIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDMyIDMyKSIvPgogIDxwYXRoIGQ9Ik0zMiAxOXYxNGwxMCA2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyLjUiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg=="
+    },
+    {
+      "name": "dsh-live-subtitles",
+      "title": {
+        "en": "Live subtitles",
+        "zh": "实时字幕"
+      },
+      "description": {
+        "en": "Captures Mac system audio (loopback, not the microphone), recognizes Chinese, Japanese and English locally in near real time, and shows original text plus Chinese translation in a floating panel.",
+        "zh": "采集 Mac 系统回环音频（非麦克风），本地近实时识别中文/日文/英文，悬浮面板显示原文与中文译文。"
+      },
+      "author": "songze",
+      "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-live-subtitles",
+      "repository": {
+        "url": "https://github.com/szprob/dsh-plugins",
+        "directory": "packages/dsh-live-subtitles"
+      },
+      "metadata": {
+        "category": "appearance",
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796197807,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/szprob/dsh-plugins",
+            "commit": "ee29eaba194a0949ee0da857dd2c5ce9a3953fe8",
+            "path": "packages/dsh-live-subtitles"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        }
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzYjgyZjYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjM2NmYxIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB4PSI0IiB5PSIxMCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjM2IiByeD0iOCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0zMiA1MnY2TTIyIDU4aDIwIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHJlY3QgeD0iMTIiIHk9IjE5IiB3aWR0aD0iMzAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii45NSIvPgogIDxyZWN0IHg9IjEyIiB5PSIyNyIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNzUiLz4KICA8cmVjdCB4PSIxMiIgeT0iMzUiIHdpZHRoPSIyNCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjU1Ii8+CiAgPHBhdGggZD0iTTQ4IDE4YzMgMyAzIDcgMCAxME01MiAxNWM1IDUgNSAxMSAwIDE2IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii45Ii8+Cjwvc3ZnPgo="
+    },
+    {
       "name": "dsh-eye-care",
       "title": {
         "en": "Eye-care mode",
@@ -50,11 +176,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796197797,
+          "publishTimestamp": 1796197807,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "0a65e0cc66f4a9dd82bb8c0df0e3d1d016b51618",
+            "commit": "ee29eaba194a0949ee0da857dd2c5ce9a3953fe8",
             "path": "packages/eye-care"
           },
           "engines": {
@@ -96,11 +222,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796197797,
+          "publishTimestamp": 1796197807,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "0a65e0cc66f4a9dd82bb8c0df0e3d1d016b51618",
+            "commit": "ee29eaba194a0949ee0da857dd2c5ce9a3953fe8",
             "path": "packages/whale-ui"
           },
           "engines": {

@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "Live subtitles",
+    "description": "Captures Mac system audio (loopback, not the microphone), recognizes Chinese, Japanese and English locally in near real time, and shows original text plus Chinese translation in a floating panel.",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": {
+    "title": "Live subtitles",
+    "subtitle": "System audio · local recognition",
+    "start": "Start",
+    "stop": "Stop",
+    "ready": "Ready",
+    "running": "Listening",
+    "stopped": "Stopped",
+    "starting": "Starting…",
+    "original": "Original",
+    "translation": "Chinese",
+    "empty": "Start listening, then play audio from any app.",
+    "close": "Close panel",
+    "reopenHint": "Press the shortcut to reopen",
+    "hotkey": "Toggle: Ctrl/Cmd + Shift + S",
+    "error": "Error",
+    "permission": "Grant Screen Recording / Audio Capture permission to DeepSeek Harness in System Settings, then restart listening."
+  }
+}

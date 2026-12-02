@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "实时字幕",
+    "description": "采集 Mac 系统回环音频（非麦克风），本地近实时识别中文/日文/英文，悬浮面板显示原文与中文译文。",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": {
+    "title": "实时字幕",
+    "subtitle": "系统音频 · 本地识别",
+    "start": "开始监听",
+    "stop": "停止",
+    "ready": "就绪",
+    "running": "监听中",
+    "stopped": "已停止",
+    "starting": "启动中…",
+    "original": "原文",
+    "translation": "中文",
+    "empty": "点「开始监听」后播放任意应用的音频即可看到字幕。",
+    "close": "关闭面板",
+    "reopenHint": "用快捷键重新打开",
+    "hotkey": "快捷键：Ctrl/Cmd + Shift + S",
+    "error": "错误",
+    "permission": "请在系统设置里给 DeepSeek Harness 授予「屏幕录制 / 音频采集」权限，然后重新点开始监听。"
+  }
+}

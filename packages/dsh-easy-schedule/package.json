@@ -1,0 +1,57 @@
+{
+  "name": "dsh-easy-schedule",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "WorkBuddy/Qoder-style scheduled tasks for DSH, created in plain language, with a sidebar UI panel.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "README.md",
+    "tests"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node tests/parse-when.mjs"
+  },
+  "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-easy-schedule",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/szprob/dsh-plugins.git",
+    "directory": "packages/dsh-easy-schedule"
+  },
+  "bugs": {
+    "url": "https://github.com/szprob/dsh-plugins/issues"
+  },
+  "license": "MIT",
+  "author": "songze",
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness"
+  ]
+}

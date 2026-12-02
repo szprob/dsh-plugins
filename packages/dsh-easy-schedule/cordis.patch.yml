@@ -1,0 +1,4 @@
+# WorkBuddy/Qoder 风格的定时任务：自然语言创建 + 内置调度引擎
+- insert:
+    - id: easy-schedule
+      name: 'dsh-easy-schedule'

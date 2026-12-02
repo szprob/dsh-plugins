@@ -1,0 +1,4 @@
+# 提问时保留输入框：一个 Client UI 条目，占用 composer 链首位
+- insert:
+    - id: ask-inline
+      name: 'dsh-ask-inline'

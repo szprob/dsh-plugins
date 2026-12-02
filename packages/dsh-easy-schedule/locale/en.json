@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Easy schedule",
+    "description": "WorkBuddy/Qoder-style scheduled tasks: say when and what in plain language; DSH's built-in scheduler runs it. Provides create, list, view, edit and run-now tools.",
+    "detail": "docs/DETAIL.md"
+  }
+}

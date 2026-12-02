@@ -1,0 +1,55 @@
+{
+  "name": "dsh-ask-inline",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Keep the chat input usable while the agent asks questions: answer inline, skip, or type your own text instead.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "tests"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node tests/select.mjs"
+  },
+  "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-ask-inline",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/szprob/dsh-plugins.git",
+    "directory": "packages/dsh-ask-inline"
+  },
+  "bugs": {
+    "url": "https://github.com/szprob/dsh-plugins/issues"
+  },
+  "license": "MIT",
+  "author": "songze",
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness"
+  ]
+}

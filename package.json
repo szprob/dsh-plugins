@@ -13,6 +13,6 @@
   },
   "scripts": {
     "index": "node scripts/make-index.mjs",
-    "test": "node packages/eye-care/tests/smoke.mjs && node packages/whale-ui/tests/smoke.mjs"
+    "test": "node packages/eye-care/tests/smoke.mjs && node packages/whale-ui/tests/smoke.mjs && node packages/dsh-easy-schedule/tests/parse-when.mjs && node packages/dsh-ask-inline/tests/select.mjs"
   }
 }
