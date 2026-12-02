@@ -322,44 +322,22 @@ window.__ModuleLoader__.load({
             primary.click()
           }
         })
-        // English status bubble floating above the whale while the agent runs.
+        // English status bubble. Shown ONLY while the whale plays its work
+        // animation — never at idle. Positioned from the whale's own rect so
+        // it always hugs the top of its head.
         const bubble = document.createElement('div')
         bubble.className = 'dwhale-status-bubble'
         bubble.setAttribute('aria-hidden', 'true')
+        const bubbleDot = document.createElement('span')
+        bubbleDot.className = 'dwhale-status-dot'
+        const bubbleLabel = document.createElement('span')
+        bubbleLabel.textContent = 'Working on it'
+        bubble.appendChild(bubbleDot)
+        bubble.appendChild(bubbleLabel)
         document.body.appendChild(bubble)
         let srcNow = ''
         const setSrc = (s) => { if (s !== srcNow) { srcNow = s; video.src = s; video.play().catch(()=>{}) } }
         setSrc(V_IDLE)
-        // Translate the current tool call (read from the chat DOM) into a short
-        // English status line. No polling of agent internals — we observe the
-        // same nodes the user sees, refreshed on each animation frame at most
-        // once per text change.
-        let bubbleText = ''
-        const readActivity = () => {
-          const running = primary !== null && primary.hasAttribute('data-dwhale-running')
-          if (!running) return ''
-          // Chat renders tool calls in rows; grab the most recent visible tool
-          // name from any element carrying a tool name attribute/text.
-          let tool = ''
-          const candidates = document.querySelectorAll('[data-tool-name], [data-tool], [data-dwhale-tool]')
-          if (candidates.length > 0) {
-            const el = candidates[candidates.length - 1]
-            tool = (el.getAttribute('data-tool-name') || el.getAttribute('data-tool') || el.getAttribute('data-dwhale-tool') || '').trim()
-          }
-          if (tool === '') {
-            const texts = document.querySelectorAll('[class*="_toolName"], [class*="_toolTitle"], [class*="_callName"], [data-tool-call]')
-            if (texts.length > 0) tool = (texts[texts.length - 1].textContent || '').trim()
-          }
-          const t = tool.toLowerCase()
-          if (/bash|shell|command|terminal/.test(t)) return 'Running a command…'
-          if (/read|cat|file/.test(t)) return 'Reading files…'
-          if (/write|edit|patch|save/.test(t)) return 'Writing files…'
-          if (/search|grep|find|glob/.test(t)) return 'Searching…'
-          if (/web|fetch|browse/.test(t)) return 'Browsing the web…'
-          if (/agent|subagent|task/.test(t)) return 'Delegating a task…'
-          if (/image|draw|video/.test(t)) return 'Creating media…'
-          return 'Working on it…'
-        }
         let primary = null, raf = 0
         const place = () => {
           if (primary !== null && primary.isConnected) {
@@ -372,13 +350,16 @@ window.__ModuleLoader__.load({
             if (visible) {
               video.style.left = `${r.left - 22}px`
               video.style.top = `${r.top - 58}px`
-              // Bubble sits just above the whale's head.
-              const text = readActivity()
-              if (text !== '') {
-                if (text !== bubbleText) { bubbleText = text; bubble.textContent = text }
+              // Bubble hugs the top-centre of the whale (video is 152px,
+              // positioned at r.left-22 / r.top-58), and only while working.
+              const vr = video.getBoundingClientRect()
+              const running = primary !== null && primary.hasAttribute('data-dwhale-running')
+              const working = !eating && running
+              if (working && vr.width > 0) {
                 bubble.style.visibility = 'visible'
-                bubble.style.left = `${Math.max(8, r.left - 92)}px`
-                bubble.style.top = `${r.top - 96}px`
+                bubbleLabel.textContent = 'Working on it'
+                bubble.style.left = `${vr.left + vr.width / 2}px`
+                bubble.style.top = `${vr.top - 8}px`
               } else {
                 bubble.style.visibility = 'hidden'
               }
@@ -473,21 +454,25 @@ window.__ModuleLoader__.load({
     // window event; QuickPromptBridge in the session-scope input dock fills the draft.
     const QUICK_PROMPT_EVENT = 'dwhale:quick-prompt'
     const QUICK_START = [
-      { icon: '📝', label: '写周报', prompt: '帮我根据这周的工作内容写一份周报，包含进展、Doing 和 To do 三部分。' },
-      { icon: '🔍', label: '解释代码', prompt: '解释一下当前目录下的这段代码：它是做什么的，关键点在哪里？' },
-      { icon: '📊', label: '总结目录', prompt: '总结一下当前工作目录的结构和主要内容，列出关键文件。' },
-      { icon: '🔄', label: '同步代码', prompt: '帮我同步所有项目代码：commit 未提交的改动，pull --rebase 后再 push。' },
+      { icon: '✎', label: '写周报', hint: 'Weekly report', prompt: '帮我根据这周的工作内容写一份周报，包含进展、Doing 和 To do 三部分。' },
+      { icon: '⌕', label: '解释代码', hint: 'Explain code', prompt: '解释一下当前目录下的这段代码：它是做什么的，关键点在哪里？' },
+      { icon: '▤', label: '总结目录', hint: 'Summarize repo', prompt: '总结一下当前工作目录的结构和主要内容，列出关键文件。' },
+      { icon: '↻', label: '同步代码', hint: 'Git sync', prompt: '帮我同步所有项目代码：commit 未提交的改动，pull --rebase 后再 push。' },
     ]
     function QuickCards() {
       const fire = (prompt) => window.dispatchEvent(new CustomEvent(QUICK_PROMPT_EVENT, { detail: { prompt } }))
       return h('div', { className: 'dwhale-quick' },
-        QUICK_START.map((c) =>
-          h('button', {
-            key: c.label, type: 'button', className: 'dwhale-quick-card',
-            title: c.prompt, onClick: () => fire(c.prompt),
-          },
-            h('span', { className: 'dwhale-quick-icon' }, c.icon),
-            h('span', { className: 'dwhale-quick-label' }, c.label)
+        h('div', { className: 'dwhale-quick-heading' }, '我能帮你做点什么？'),
+        h('div', { className: 'dwhale-quick-grid' },
+          QUICK_START.map((c) =>
+            h('button', {
+              key: c.label, type: 'button', className: 'dwhale-quick-card',
+              title: c.prompt, onClick: () => fire(c.prompt),
+            },
+              h('span', { className: 'dwhale-quick-icon' }, c.icon),
+              h('span', { className: 'dwhale-quick-label' }, c.label),
+              h('span', { className: 'dwhale-quick-hint' }, c.hint)
+            )
           )
         )
       )
@@ -561,43 +546,57 @@ window.__ModuleLoader__.load({
           }
           .dwhale-status-bubble {
             position:fixed; z-index:61; visibility:hidden;
-            max-width:220px; padding:6px 11px; border-radius:12px;
-            background:var(--dsw-alias-fill-secondary, #e8f1fb);
-            color:var(--dsw-alias-label-primary, #2b3550);
-            font-size:12px; font-weight:500; line-height:1.3; white-space:nowrap;
-            box-shadow:0 2px 8px rgba(30,60,100,.16); pointer-events:none;
+            display:flex; align-items:center; gap:6px;
+            padding:5px 11px; border-radius:999px;
+            transform:translate(-50%, -100%);
+            background:var(--dsw-alias-label-primary, #2b3550);
+            color:var(--dsw-alias-fill-primary, #fff);
+            font-size:11px; font-weight:500; line-height:1.2; letter-spacing:.01em; white-space:nowrap;
+            box-shadow:0 3px 12px rgba(30,60,100,.22); pointer-events:none;
           }
           .dwhale-status-bubble::after {
-            content:''; position:absolute; left:50%; bottom:-5px; transform:translateX(-50%);
+            content:''; position:absolute; left:50%; bottom:-4px; transform:translateX(-50%);
             border-width:5px 5px 0; border-style:solid;
-            border-color:var(--dsw-alias-fill-secondary, #e8f1fb) transparent transparent transparent;
+            border-color:var(--dsw-alias-label-primary, #2b3550) transparent transparent transparent;
           }
+          .dwhale-status-dot {
+            width:6px; height:6px; border-radius:50%;
+            background:#7fd1ff; animation:dwhale-dot-pulse 1.1s ease-in-out infinite;
+          }
+          @keyframes dwhale-dot-pulse { 0%,100%{opacity:.45; transform:scale(.8)} 50%{opacity:1; transform:scale(1.15)} }
           .dwhale-video.dwhale-eating { filter:drop-shadow(0 5px 7px rgba(30,60,100,.3)) drop-shadow(0 0 10px rgba(90,160,240,.6)); }
           .dwhale-chat-icon {
             display:inline-block; width:16px; height:16px; flex:none;
             background-size:contain; background-repeat:no-repeat; background-position:center;
           }
-          .dwhale-quick {
+          .dwhale-quick { display:flex; flex-direction:column; align-items:center; gap:16px; padding:4px; }
+          .dwhale-quick-heading {
+            font-size:14px; font-weight:400; letter-spacing:.08em;
+            color:var(--dsw-alias-label-tertiary, #98a2b3); white-space:nowrap;
+          }
+          .dwhale-quick-grid {
             display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;
-            min-width:300px; padding:4px;
           }
           .dwhale-quick-card {
-            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
-            width:128px; height:92px; padding:10px 8px;
-            border:1px solid var(--dsw-alias-border-default, #e2e8f0); border-radius:16px;
-            background:var(--dsw-alias-fill-secondary, #f2f6fb);
+            display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:3px;
+            width:132px; height:84px; padding:12px 14px; text-align:left;
+            border:1px solid var(--dsw-alias-border-default, rgba(120,140,180,.18)); border-radius:14px;
+            background:var(--dsw-alias-fill-secondary, rgba(255,255,255,.55));
             color:var(--dsw-alias-label-primary, #2b3550);
-            box-shadow:0 3px 10px rgba(40,70,120,.08);
+            backdrop-filter:blur(6px);
+            box-shadow:0 2px 10px rgba(40,70,120,.05);
             cursor:pointer; white-space:nowrap;
-            transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+            transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
           }
           .dwhale-quick-card:hover {
-            transform:translateY(-3px); background:var(--dsw-alias-fill-tertiary, #fff);
-            box-shadow:0 8px 20px rgba(40,70,120,.16);
+            transform:translateY(-3px);
+            border-color:var(--dsw-alias-border-accent, rgba(90,150,230,.5));
+            box-shadow:0 8px 22px rgba(40,70,120,.14);
           }
-          .dwhale-quick-card:active { transform:translateY(-1px); box-shadow:0 3px 10px rgba(40,70,120,.12); }
-          .dwhale-quick-icon { font-size:26px; line-height:1; }
-          .dwhale-quick-label { font-size:14px; font-weight:600; letter-spacing:.02em; }
+          .dwhale-quick-card:active { transform:translateY(-1px); }
+          .dwhale-quick-icon { font-size:19px; line-height:1; color:var(--dsw-alias-label-accent, #5a96e6); }
+          .dwhale-quick-label { font-size:14px; font-weight:500; letter-spacing:.02em; }
+          .dwhale-quick-hint { font-size:10px; font-weight:400; letter-spacing:.03em; color:var(--dsw-alias-label-tertiary, #a3adbd); }
 
           video.dwhale-nick-whale, video.dwhale-spinner-whale { display:none !important; }
           svg[data-state="ongoing"] { width:16px !important; height:16px !important; }
