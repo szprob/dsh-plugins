@@ -332,6 +332,7 @@ window.__ModuleLoader__.load({
           }
 
           video.dwhale-nick-whale, video.dwhale-spinner-whale { display:none !important; }
+          svg[data-state="ongoing"] { width:16px !important; height:16px !important; }
           .dwhale-run-icon { width:18px; height:18px; }
           /* Nickname whale: a real looping video, body-level so React cannot
              reclaim it; sits a bit left of the nickname edge and slightly bigger. */
@@ -357,6 +358,16 @@ window.__ModuleLoader__.load({
             97%  { left:var(--dwhale-walk-left, 30%);  transform:scaleX(1); }
             100% { left:var(--dwhale-walk-left, 30%);  transform:scaleX(-1); }
           }
+          /* Session-list spinner: only the truly-running svg matches, so React
+             node reuse can never show a whale on an idle session. */
+          svg[data-state="ongoing"] circle { display:none !important; }
+          svg[data-state="ongoing"] {
+            background-image:var(--dwhale-chat-icon) !important;
+            background-size:contain !important; background-repeat:no-repeat !important;
+            background-position:center !important;
+            animation:dwhale-spin-float 1.4s ease-in-out infinite !important;
+          }
+          @keyframes dwhale-spin-float { 0%,100%{transform:translateY(0) rotate(-8deg)} 50%{transform:translateY(-2px) rotate(8deg)} }
           .dwhale-pet-wrap > video { display:block; width:100%; height:100%; object-fit:contain; }
           .dwhale-pet-base { position:relative; }
           .dwhale-pet-react { position:absolute; inset:0; pointer-events:none; }
