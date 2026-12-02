@@ -299,6 +299,45 @@ window.__ModuleLoader__.load({
       return h('span', { ref: anchor, className: 'dwhale-probe', 'aria-hidden': true })
     }
 
+    // 5) Quick-start cards above the composer on the blank home.
+    // Each card fills the draft (not auto-send) so the user can edit first.
+    const QUICK_START = [
+      { icon: '📝', label: '写周报', prompt: '帮我根据这周的工作内容写一份周报，包含进展、Doing 和 To do 三部分。' },
+      { icon: '🔍', label: '解释代码', prompt: '解释一下当前目录下的这段代码：它是做什么的，关键点在哪里？' },
+      { icon: '📊', label: '总结目录', prompt: '总结一下当前工作目录的结构和主要内容，列出关键文件。' },
+      { icon: '🔄', label: '同步代码', prompt: '帮我同步所有项目代码：commit 未提交的改动，pull --rebase 后再 push。' },
+    ]
+    function QuickStartDock({ useInput, inputActions }) {
+      // Only on a blank draft, so the cards never cover text being typed.
+      const draft = useInput(s => s.draft)
+      if (draft !== '') return null
+      const pick = (prompt) => {
+        if (inputActions && typeof inputActions.setDraft === 'function') {
+          inputActions.setDraft(prompt)
+        }
+        // Focus the composer after filling so the user can type / press Enter.
+        const card = document.querySelector('[data-composer-card]')
+        if (card !== null) {
+          const editable = card.querySelector('[contenteditable="true"]')
+          if (editable !== null) editable.focus()
+        }
+      }
+      return h('div', { className: 'dwhale-quick' },
+        h('span', { className: 'dwhale-quick-label' }, '试试这些：'),
+        h('div', { className: 'dwhale-quick-row' },
+          QUICK_START.map((c) =>
+            h('button', {
+              key: c.label, type: 'button', className: 'dwhale-quick-card',
+              title: c.prompt, onClick: () => pick(c.prompt),
+            },
+              h('span', { className: 'dwhale-quick-icon' }, c.icon),
+              h('span', null, c.label)
+            )
+          )
+        )
+      )
+    }
+
     return {
       inject: ['slots'],
       apply(ctx) {
@@ -351,6 +390,19 @@ window.__ModuleLoader__.load({
             display:inline-block; width:16px; height:16px; flex:none;
             background-size:contain; background-repeat:no-repeat; background-position:center;
           }
+          .dwhale-quick { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:2px 4px 0; }
+          .dwhale-quick-label { font-size:12px; color:var(--dsw-alias-label-secondary, #8a94a6); white-space:nowrap; }
+          .dwhale-quick-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+          .dwhale-quick-card {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:6px 12px; border:1px solid var(--dsw-alias-border-default, #e2e8f0); border-radius:14px;
+            background:var(--dsw-alias-fill-secondary, #f2f6fb); color:var(--dsw-alias-label-primary, #2b3550);
+            font-size:13px; line-height:1.2; cursor:pointer;
+            transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+          }
+          .dwhale-quick-card:hover { transform:translateY(-1px); background:var(--dsw-alias-fill-tertiary, #e8f1fb); box-shadow:0 3px 9px rgba(30,60,100,.14); }
+          .dwhale-quick-card:active { transform:translateY(0); }
+          .dwhale-quick-icon { font-size:15px; line-height:1; }
 
           video.dwhale-nick-whale, video.dwhale-spinner-whale { display:none !important; }
           svg[data-state="ongoing"] { width:16px !important; height:16px !important; }
@@ -413,6 +465,9 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
           name: 'conversation.input.right', id: 'dwhale-composer', priority: 100, order: 100,
         }, ComposerWhale))
+        ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
+          name: 'conversation.input.dock', id: 'dwhale-quick', priority: 100, order: 100,
+        }, QuickStartDock))
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay', id: 'dwhale-chat-icons', priority: 100, order: 100,
         }, ChatIcons))

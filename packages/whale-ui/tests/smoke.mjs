@@ -41,6 +41,14 @@ const ctx = {
   get() { return { startSession() {} } },
   effect(fn) { const d = fn(); effects.push(d); return d },
 }
+// Session-scope standard props used by QuickStartDock.
+const standardProps = {
+  useInput: (sel) => sel({ draft: '', attachmentIds: [], draftRev: 0, phase: 'plain', occurrences: [], queue: [] }),
+  inputActions: { setDraft() {}, submit() {} },
+}
+// Slots pass standard props to their components; mirror that for the smoke run.
+const origRegister = slots.register.bind(slots)
+slots.register = (options, component) => origRegister(options, (props) => component({ ...standardProps, ...(props || {}) }))
 
 // 执行浏览器 bundle 注册（factory 里再实例化模块）
 const loadCall = {}
@@ -60,7 +68,7 @@ if (typeof mod.apply !== 'function') throw new Error('模块没有 apply')
 
 mod.apply(ctx)
 
-const expected = ['sidebar.brand.mark', 'sidebar.brand.name', 'conversation.hero.brand.mark', 'conversation.input.right']
+const expected = ['sidebar.brand.mark', 'sidebar.brand.name', 'conversation.hero.brand.mark', 'conversation.input.right', 'conversation.input.dock']
 for (const slot of expected) {
   if (!registered.some(r => r.slot === slot)) throw new Error(`没有注册插槽: ${slot}`)
 }
@@ -83,4 +91,4 @@ for (const rule of [
 }
 if (!css.includes('@keyframes dwhale-spin-float')) throw new Error('缺少 dwhale-spin-float 动画')
 
-console.log('whale-ui smoke ok: 4 slots registered, style cleaned up')
+console.log('whale-ui smoke ok: 5 slots registered, style cleaned up')
