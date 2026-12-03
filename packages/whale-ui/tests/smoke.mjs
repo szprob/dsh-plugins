@@ -46,6 +46,7 @@ const standardProps = {
   useInput: (sel) => sel({ draft: '', attachmentIds: [], draftRev: 0, phase: 'plain', occurrences: [], queue: [] }),
   inputActions: { setDraft() {}, submit() {} },
   useSession: (sel) => sel({ running: false, blank: true }),
+  sessionId: 'test-session',
 }
 // Slots pass standard props to their components; mirror that for the smoke run.
 const origRegister = slots.register.bind(slots)

@@ -92,6 +92,9 @@ window.__ModuleLoader__.load({
     const setAutoTop = (on) => {
       try { localStorage.setItem(AUTO_TOP_KEY, on ? '1' : '0') } catch (_) {}
     }
+    // The apply() body publishes its session-to-top routine here so the
+    // session-scope ComposerWhale can call it whenever the active chat changes.
+    const autoTopRef = { current: null }
 
     // 2)+3) Hero: four animated whales, one per quick-start task.
     function WhaleHeroMark(props) {
@@ -235,7 +238,7 @@ window.__ModuleLoader__.load({
           toggleText.className = 'dwhale-ctl-toggle-text'
           toggleText.textContent = toggleInput.checked ? '已开启' : '已关闭'
           const toggleLabel = document.createElement('span')
-          toggleLabel.textContent = '最新聊天自动移到顶部'
+          toggleLabel.textContent = '当前聊天自动移到顶部'
           toggleRow.appendChild(toggleInput)
           toggleRow.appendChild(toggleLabel)
           toggleRow.appendChild(toggleText)
@@ -447,7 +450,7 @@ window.__ModuleLoader__.load({
     }
 
     // 4) Bottom-right: WebM overlay; idle breathing, work animation while running.
-    function ComposerWhale({ useSession }) {
+    function ComposerWhale({ useSession, sessionId }) {
       const anchor = React.useRef(null)
       // Authoritative running state from DSH's own session projection, kept in
       // a ref so the rAF/DOM listeners read the latest value without resubscribing.
@@ -456,6 +459,21 @@ window.__ModuleLoader__.load({
       // respect the Rules of Hooks.
       const sessionRunning = typeof useSession === 'function' ? useSession(s => s.running) : false
       runningRef.current = !!sessionRunning
+      // "Auto move newest chat to top" really means: whatever chat is active
+      // (opened, replied to, or newly created) rises to the top of the list.
+      // Trigger whenever the active session id changes and the toggle is on.
+      const lastToppedRef = React.useRef(null)
+      React.useEffect(() => {
+        if (!getAutoTop()) return
+        if (typeof sessionId !== 'string' || sessionId === '') return
+        if (lastToppedRef.current === sessionId) return
+        lastToppedRef.current = sessionId
+        // Let DSH settle the new selection / draft before reordering.
+        const t = window.setTimeout(() => {
+          if (autoTopRef.current !== null) autoTopRef.current(sessionId)
+        }, 250)
+        return () => window.clearTimeout(t)
+      }, [sessionId])
       // The mounted effect publishes its coalesced placement here so a running
       // flip re-renders the whale/bubble without a per-frame loop.
       const scheduleRef = React.useRef(null)
@@ -1096,24 +1114,14 @@ window.__ModuleLoader__.load({
             console.warn('dwhale auto-top failed:', error)
           }
         }
+        autoTopRef.current = moveNewestToTop
         const startSession = () => {
           const service = ctx.get('uiWorkspace')
           if (service && typeof service.startSession === 'function') {
-            // Remember the session before creation so we can auto-top the new one.
-            const before = renderedSessionIds()
             service.startSession()
             focusComposer()
-            if (getAutoTop()) {
-              // The new session appears asynchronously; wait for it.
-              let tries = 0
-              const waitNew = () => {
-                const after = renderedSessionIds()
-                const fresh = after.find(id => !before.includes(id))
-                if (fresh !== undefined) moveNewestToTop(fresh)
-                else if (++tries < 20) window.setTimeout(waitNew, 100)
-              }
-              window.setTimeout(waitNew, 200)
-            }
+            // Auto-top is handled by ComposerWhale's sessionId-change effect,
+            // which covers new sessions AND switching to existing ones.
           }
         }
 
