@@ -47,11 +47,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796198199,
+          "publishTimestamp": 1796289793,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "83a441b334d2035acd6d47676d22c850e8b6d2dc",
+            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
             "path": "packages/dsh-ask-inline"
           },
           "engines": {
@@ -60,6 +60,53 @@
         }
       ],
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0YjdjZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2I1Y2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHg9IjEwIiB5PSIxMSIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNSIvPgogIDxwYXRoIGQ9Ik0xNyAyMGgyME0xNyAyN2gxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjg1Ii8+CiAgPHJlY3QgeD0iMTAiIHk9IjQyIiB3aWR0aD0iNDQiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOTUiLz4KICA8cGF0aCBkPSJNMTcgNDhoMjIiIHN0cm9rZT0iIzRiN2NmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+Cg=="
+    },
+    {
+      "name": "dsh-credit-dashboard",
+      "title": {
+        "en": "Credit dashboard",
+        "zh": "积分总览"
+      },
+      "description": {
+        "en": "A sidebar panel that merges Trae / WorkBuddy / Qoder balances, today's check-in, and an estimated daily spend into one view.",
+        "zh": "积分总览侧栏面板：把 Trae / WorkBuddy / Qoder 三家的余额、今日签到与今日消耗估算聚合到一处，一眼看完。"
+      },
+      "author": "songze",
+      "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-credit-dashboard",
+      "repository": {
+        "url": "https://github.com/szprob/dsh-plugins",
+        "directory": "packages/dsh-credit-dashboard"
+      },
+      "metadata": {
+        "category": "appearance",
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness",
+          "credits",
+          "dashboard",
+          "trae",
+          "workbuddy",
+          "qoder"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796289793,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/szprob/dsh-plugins",
+            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
+            "path": "packages/dsh-credit-dashboard"
+          },
+          "engines": {
+            "dsh": ">=0.2.0"
+          }
+        }
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiIgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjYiIHkxPSI2IiB4Mj0iMzAiIHkyPSIzMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0YjdjZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2I1Y2ZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMzYiIGhlaWdodD0iMzYiIHJ4PSI5IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPHBhdGggZD0iTTkgMjRWMTVNMTUgMjRWMTFNMjEgMjR2LTZNMjcgMjRWOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTcgMjdoMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjg1Ii8+Cjwvc3ZnPgo="
     },
     {
       "name": "dsh-easy-schedule",
@@ -89,11 +136,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796198199,
+          "publishTimestamp": 1796289793,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "83a441b334d2035acd6d47676d22c850e8b6d2dc",
+            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
             "path": "packages/dsh-easy-schedule"
           },
           "engines": {
@@ -131,11 +178,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796198199,
+          "publishTimestamp": 1796289793,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "83a441b334d2035acd6d47676d22c850e8b6d2dc",
+            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
             "path": "packages/dsh-live-subtitles"
           },
           "engines": {
@@ -176,11 +223,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796198199,
+          "publishTimestamp": 1796289793,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "83a441b334d2035acd6d47676d22c850e8b6d2dc",
+            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
             "path": "packages/eye-care"
           },
           "engines": {
@@ -197,8 +244,8 @@
         "zh": "鲸鱼娘界面"
       },
       "description": {
-        "en": "Replaces the sidebar brand, new-session page and send/stop buttons with animated whale-girl mascots.",
-        "zh": "把左上角品牌/新会话、新会话首页和发送/停止按钮换成会动的鲸鱼娘。"
+        "en": "Replaces the sidebar brand, new-session page and send/stop buttons with animated whale-girl mascots, and adds a whale \"move to top\" row action (without pinning).",
+        "zh": "把左上角品牌/新会话、新会话首页和发送/停止按钮换成会动的鲸鱼娘，并在会话行悬浮条上提供「移到顶部」（不置顶）。"
       },
       "author": "songze",
       "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/whale-ui",
@@ -221,12 +268,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1796198199,
+          "version": "1.1.0",
+          "publishTimestamp": 1796289793,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "83a441b334d2035acd6d47676d22c850e8b6d2dc",
+            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
             "path": "packages/whale-ui"
           },
           "engines": {
