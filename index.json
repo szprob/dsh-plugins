@@ -47,11 +47,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796289793,
+          "publishTimestamp": 1796290143,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
+            "commit": "12eea40148c1c65eb9568109726ecfd93bf12689",
             "path": "packages/dsh-ask-inline"
           },
           "engines": {
@@ -68,8 +68,8 @@
         "zh": "积分总览"
       },
       "description": {
-        "en": "A sidebar panel that merges Trae / WorkBuddy / Qoder balances, today's check-in, and an estimated daily spend into one view.",
-        "zh": "积分总览侧栏面板：把 Trae / WorkBuddy / Qoder 三家的余额、今日签到与今日消耗估算聚合到一处，一眼看完。"
+        "en": "A sidebar panel that lists Trae / WorkBuddy / Qoder account balances and today's check-in status in a clean view.",
+        "zh": "积分总览侧栏面板：以列表清晰展示 Trae / WorkBuddy / Qoder 三家的账号余额与今日签到状态。"
       },
       "author": "songze",
       "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-credit-dashboard",
@@ -93,12 +93,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1796289793,
+          "version": "1.1.0",
+          "publishTimestamp": 1796290143,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
+            "commit": "12eea40148c1c65eb9568109726ecfd93bf12689",
             "path": "packages/dsh-credit-dashboard"
           },
           "engines": {
@@ -136,11 +136,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796289793,
+          "publishTimestamp": 1796290143,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
+            "commit": "12eea40148c1c65eb9568109726ecfd93bf12689",
             "path": "packages/dsh-easy-schedule"
           },
           "engines": {
@@ -178,11 +178,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796289793,
+          "publishTimestamp": 1796290143,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
+            "commit": "12eea40148c1c65eb9568109726ecfd93bf12689",
             "path": "packages/dsh-live-subtitles"
           },
           "engines": {
@@ -223,11 +223,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796289793,
+          "publishTimestamp": 1796290143,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
+            "commit": "12eea40148c1c65eb9568109726ecfd93bf12689",
             "path": "packages/eye-care"
           },
           "engines": {
@@ -269,11 +269,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796289793,
+          "publishTimestamp": 1796290143,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "f366936337420a3002dce4ac29b18efd71ddc6fc",
+            "commit": "12eea40148c1c65eb9568109726ecfd93bf12689",
             "path": "packages/whale-ui"
           },
           "engines": {
