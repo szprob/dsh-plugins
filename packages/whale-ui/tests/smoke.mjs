@@ -69,10 +69,17 @@ if (typeof mod.apply !== 'function') throw new Error('模块没有 apply')
 
 mod.apply(ctx)
 
-const expected = ['sidebar.brand.mark', 'sidebar.brand.name', 'conversation.hero.brand.mark', 'conversation.input.right', 'conversation.input.dock']
+const expected = [
+  'sidebar.brand.mark', 'sidebar.brand.name', 'conversation.hero.brand.mark',
+  'conversation.input.right', 'conversation.input.dock',
+  // 会话行悬浮条上的「移到顶部」鲸鱼娘按钮。
+  'sidebar.workspaces.session.row.action',
+]
 for (const slot of expected) {
   if (!registered.some(r => r.slot === slot)) throw new Error(`没有注册插槽: ${slot}`)
 }
+const moveTop = registered.find(r => r.slot === 'sidebar.workspaces.session.row.action')
+if (moveTop === undefined || moveTop.id !== 'dwhale-move-top') throw new Error('「移到顶部」按钮没有注册到会话行动作槽位')
 if (insertedStyle === null) throw new Error('没有注入 style')
 
 for (const d of effects) if (typeof d === 'function') await d()
@@ -92,4 +99,20 @@ for (const rule of [
 }
 if (!css.includes('@keyframes dwhale-spin-float')) throw new Error('缺少 dwhale-spin-float 动画')
 
-console.log('whale-ui smoke ok: 5 slots registered, style cleaned up')
+// 「移到顶部」按钮与「隐藏原生置顶悬浮按钮」两条规则缺一不可：
+// 置顶本身已经在「...」菜单里（内置 session.pin），悬浮条上只需要鲸鱼娘。
+for (const rule of ['dwhale-top-btn', 'dwhale-top-icon']) {
+  if (!css.includes(rule)) throw new Error(`缺少「移到顶部」按钮样式: ${rule}`)
+}
+for (const label of ['置顶会话', '取消置顶']) {
+  if (!css.includes(`button[aria-label="${label}"]`)) throw new Error(`没有隐藏原生置顶悬浮按钮: ${label}`)
+}
+
+// 悬停提示必须走自绘 tooltip：Electron 里原生 title 出不来（或很晚才出），
+// 所以按钮用 data-tip + ::after 画气泡，这两条缺了用户就看不到任何文字。
+for (const rule of ['content:attr(data-tip)', '.dwhale-top-btn::after', '.dwhale-top-btn::before', '.dwhale-top-btn:hover::after']) {
+  if (!css.includes(rule)) throw new Error(`缺少悬停提示样式: ${rule}`)
+}
+if (css.includes('title:')) throw new Error('按钮不应再依赖原生 title 属性')
+
+console.log('whale-ui smoke ok: 6 slots registered, style cleaned up')

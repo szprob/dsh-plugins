@@ -90,9 +90,26 @@ window.__ModuleLoader__.load({
         h(QuickWhales),
         // A little whale pacing back and forth below the composer, only on the
         // new-session (hero) page — this component unmounts once a session opens.
+        // Clicking it drops a random starter prompt into the composer, so the
+        // moving mascot doubles as a low-friction source of inspiration.
         h('video', {
           className: 'dwhale-walker', src: V_WALK, muted: true, autoPlay: true,
-          playsInline: true, preload: 'auto', 'aria-hidden': true,
+          playsInline: true, preload: 'auto',
+          role: 'button',
+          tabIndex: 0,
+          title: '点我，随机来一条灵感',
+          'aria-label': '点我，随机来一条灵感',
+          onClick: () => {
+            const pool = WALKER_PROMPTS
+            const pick = pool[Math.floor(Math.random() * pool.length)]
+            window.dispatchEvent(new CustomEvent(QUICK_PROMPT_EVENT, { detail: { prompt: pick } }))
+          },
+          onKeyDown: (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              e.currentTarget.click()
+            }
+          },
           // The source clip has ~0.5s static lead-in and ~0.9s static tail.
           // Skip them on every loop so the character is always walking.
           onTimeUpdate: (e) => {
@@ -619,6 +636,19 @@ window.__ModuleLoader__.load({
     // the prompt. The headline slot is root-scoped (no inputActions), so we
     // dispatch a window event; QuickPromptBridge fills the draft.
     const QUICK_PROMPT_EVENT = 'dwhale:quick-prompt'
+    // Random starter prompts dropped by the walking whale on the blank home.
+    const WALKER_PROMPTS = [
+      '帮我看看这个项目里有哪些可以改进的地方。',
+      '给这个仓库写一份简洁的 README。',
+      '检查一下最近的改动有没有潜在 bug。',
+      '帮我梳理当前目录的代码结构，画出主要模块关系。',
+      '找一个可以优化的性能瓶颈，并给出修改方案。',
+      '帮我写一份今天的工作总结。',
+      '解释一下这个报错的原因和修复方法。',
+      '帮我补充几个缺失的单元测试。',
+      '把这个函数重构得更易读一些。',
+      '帮我列出这个项目还缺哪些文档。',
+    ]
     const QUICK_START = [
       { label: '写周报', hint: 'Weekly report', src: V_LOOK, reaction: V_HAPPY, prompt: '帮我根据这周的工作内容写一份周报，包含进展、Doing 和 To do 三部分。' },
       { label: '解释代码', hint: 'Explain code', src: V_HUM, reaction: V_HAPPY, prompt: '解释一下当前目录下的这段代码：它是做什么的，关键点在哪里？' },
@@ -667,11 +697,20 @@ window.__ModuleLoader__.load({
 
     // ---- Session-row "移到顶部" whale (part of 鲸鱼娘) ----
     // Brings the session to the head of its group's visible order WITHOUT
-    // pinning it: no pin marker, nothing "钉在那边". The sidebar's manual order
-    // is browser-local, so this drives the very store actions the drag-reorder
-    // uses: switch to Manual (seeding every account from the live snapshots),
-    // then front the session in its group and in the flat account.
+    // pinning it: no pin marker, nothing "钉在那边".
+    //
+    // The sidebar's manual order is browser-local, so this drives the same
+    // store actions drag-reorder uses. The seed must be the order the list is
+    // rendering right now (read from the row anchors): a seed taken from
+    // Workspace membership re-introduces archived members and the reconcile
+    // then disagrees with the DOM, so the move appears to do nothing.
     const FLAT_ORDER_KEY = '__flat_session_order__'
+
+    function renderedSessionIds() {
+      return [...document.querySelectorAll('[data-row-key^="session:"]')]
+        .map(el => (el.getAttribute('data-row-key') || '').slice('session:'.length))
+        .filter(id => id !== '')
+    }
 
     function MoveToTopButton({ sessionId, workspaces, uiWorkspace, sessions }) {
       const move = React.useCallback(() => {
@@ -686,28 +725,26 @@ window.__ModuleLoader__.load({
         if (wsSnap === null || ssSnap === null) return
         const archived = new Set(wsSnap.archivedSessionIds || [])
         if (archived.has(sessionId)) return
+
         const items = wsSnap.items || []
         const owner = items.find(w => (w.sessionIds || []).includes(sessionId))
-        // Sessions outside every Workspace live in the browser's "Ungrouped"
-        // account, whose key is the empty string (UNGROUPED_KEY).
         const groupKey = owner === undefined ? '' : owner.workspaceId
-        // Already leading its group's visible rows? Nothing to do.
-        const groupVisible = (owner === undefined
-          ? (ssSnap.ids || []).filter(id => ssSnap.byId && ssSnap.byId[id])
-          : (owner.sessionIds || [])
-        ).filter(id => !archived.has(id))
-        if (groupVisible[0] === sessionId) return
-        // Seed every account with the order the browser is showing right now.
-        const domOrder = [...document.querySelectorAll('[data-row-key^="session:"]')]
-          .map(el => (el.getAttribute('data-row-key') || '').slice('session:'.length))
-          .filter(id => id !== '')
+
+        // The order the list shows right now — already free of archived rows.
+        const rendered = renderedSessionIds()
+        if (rendered[0] === sessionId) return
+        const ordered = [sessionId, ...rendered.filter(id => id !== sessionId)]
+
+        // Every account keeps a coherent seed: the rendered order for the
+        // session's own group and the flat account, live membership elsewhere.
         const accounted = new Set(items.flatMap(w => w.sessionIds || []))
         const initialOrders = {}
-        for (const w of items) {
-          initialOrders[w.workspaceId] = (w.sessionIds || []).filter(id => !archived.has(id))
-        }
-        initialOrders[''] = (ssSnap.ids || []).filter(id => ssSnap.byId && ssSnap.byId[id] && !accounted.has(id))
-        initialOrders[FLAT_ORDER_KEY] = domOrder.length > 0 ? domOrder : (ssSnap.ids || [])
+        for (const w of items) initialOrders[w.workspaceId] = (w.sessionIds || []).filter(id => !archived.has(id))
+        initialOrders[groupKey] = ordered
+        initialOrders[''] = (ssSnap.ids || [])
+          .filter(id => ssSnap.byId && ssSnap.byId[id] && !accounted.has(id) && !archived.has(id))
+        initialOrders[FLAT_ORDER_KEY] = ordered
+
         try {
           view.setOrderBy('manual', initialOrders)
           view.pinSessionOrder(sessionId, [groupKey, FLAT_ORDER_KEY], {
@@ -722,11 +759,14 @@ window.__ModuleLoader__.load({
           console.warn('dwhale move-to-top failed:', error)
         }
       }, [sessionId, workspaces, uiWorkspace, sessions])
+      // No native title: Electron shows it late (or not at all) and a React
+      // re-render drops the popup. The label rides a CSS tooltip instead, which
+      // matches the host's own hover hint (see .dwhale-top-btn::after).
       return h('button', {
         type: 'button',
         className: 'dwhale-top-btn',
-        title: '移到顶部（不置顶）',
-        'aria-label': '移到顶部',
+        'data-tip': '移到顶部',
+        'aria-label': '移到顶部（不置顶）',
         onClick: move,
       }, h('span', {
         className: 'dwhale-top-icon',
@@ -880,10 +920,12 @@ window.__ModuleLoader__.load({
              It paces left<->right under the composer box and flips at the ends. */
           .dwhale-walker {
             position:fixed; top:var(--dwhale-walk-top, 70%); width:120px; height:120px;
-            object-fit:contain; pointer-events:none; z-index:5;
+            object-fit:contain; pointer-events:auto; cursor:pointer; z-index:5;
             filter:drop-shadow(0 3px 5px rgba(30,60,100,.25));
             animation:dwhale-walk 24s linear infinite;
           }
+          .dwhale-walker:hover { filter:drop-shadow(0 4px 8px rgba(30,60,100,.38)) drop-shadow(0 0 8px rgba(120,180,255,.5)); }
+          .dwhale-walker:focus-visible { outline:2px solid var(--dsw-alias-border-accent, #5a96e6); outline-offset:3px; border-radius:12px; }
           /* Source clip faces left, so going right needs the flip (scaleX(-1)). */
           @keyframes dwhale-walk {
             0%   { left:var(--dwhale-walk-left, 30%); transform:scaleX(-1); }
@@ -926,6 +968,31 @@ window.__ModuleLoader__.load({
           }
           .dwhale-top-btn:hover .dwhale-top-icon { opacity:1; transform:translateY(-1px); }
           .dwhale-top-btn:focus-visible { outline:2px solid var(--dsw-alias-border-accent, #5a96e6); outline-offset:-2px; }
+          /* Hover hint: the native title is unreliable in Electron, so the
+             label is drawn here — instant, themed, and above the row. */
+          .dwhale-top-btn { position:relative; overflow:visible; }
+          .dwhale-top-btn::after {
+            content:attr(data-tip);
+            position:absolute; right:-4px; bottom:calc(100% + 7px);
+            padding:4px 8px; border-radius:6px;
+            background:var(--dsw-alias-label-primary, #2b3550);
+            color:var(--dsw-alias-fill-primary, #fff);
+            font-size:11px; font-weight:500; line-height:1.35; letter-spacing:.01em;
+            white-space:nowrap; pointer-events:none;
+            opacity:0; visibility:hidden; transition:opacity .12s ease, visibility .12s ease;
+            box-shadow:0 3px 12px rgba(30,60,100,.22); z-index:80;
+          }
+          .dwhale-top-btn::before {
+            content:''; position:absolute; right:3px; bottom:calc(100% + 2px);
+            border-width:5px 5px 0; border-style:solid;
+            border-color:var(--dsw-alias-label-primary, #2b3550) transparent transparent transparent;
+            opacity:0; visibility:hidden; transition:opacity .12s ease, visibility .12s ease;
+            pointer-events:none; z-index:80;
+          }
+          .dwhale-top-btn:hover::after, .dwhale-top-btn:hover::before,
+          .dwhale-top-btn:focus-visible::after, .dwhale-top-btn:focus-visible::before {
+            opacity:1; visibility:visible;
+          }
         `
         document.head.appendChild(style)
         ctx.effect(() => () => { style.remove() }, 'dwhale-ui: style')

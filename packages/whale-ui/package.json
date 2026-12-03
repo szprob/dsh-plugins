@@ -1,7 +1,7 @@
 {
   "name": "dsh-whale-ui",
-  "version": "1.0.0",
-  "description": "鲸鱼娘界面：把左上角品牌/新会话、新会话首页和发送/停止按钮换成会动的鲸鱼娘。",
+  "version": "1.1.0",
+  "description": "鲸鱼娘界面：把左上角品牌/新会话、新会话首页和发送/停止按钮换成会动的鲸鱼娘，并在会话行悬浮条上提供「移到顶部」（不置顶）。",
   "type": "module",
   "license": "MIT",
   "author": "songze",
