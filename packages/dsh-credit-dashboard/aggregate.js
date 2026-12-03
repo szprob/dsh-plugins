@@ -106,48 +106,6 @@ export function normalizeProvider(provider, usage, credits) {
   };
 }
 
-export function dateKeyOf(ts) {
-  const d = new Date(ts);
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
-}
-
-/** Append one sample to today's history; keep at most 288 samples (~24h @5min). */
-export function recordSample(history, ts, cards) {
-  const out = history && typeof history === 'object' ? { ...history } : {};
-  const key = dateKeyOf(ts);
-  const total = cards.reduce((sum, c) => sum + (c && typeof c.balance === 'number' ? c.balance : 0), 0);
-  const day = out[key] && typeof out[key] === 'object' ? out[key] : { samples: [] };
-  const samples = Array.isArray(day.samples) ? day.samples.slice(-287) : [];
-  samples.push({
-    ts,
-    total,
-    per: Object.fromEntries(cards.filter(Boolean).map((c) => [c.id, c.balance])),
-  });
-  out[key] = { ...day, samples };
-  // drop keys older than 60 days
-  const cutoff = dateKeyOf(ts - 60 * 24 * 60 * 60 * 1000);
-  for (const k of Object.keys(out)) if (k < cutoff) delete out[k];
-  return out;
-}
-
-/**
- * Today's gross spend, estimated from balance drops between samples.
- * Returns null when there is not enough history to estimate.
- */
-export function todaySpend(history, ts) {
-  const day = history?.[dateKeyOf(ts)];
-  const samples = Array.isArray(day?.samples) ? day.samples : [];
-  if (samples.length < 2) return null;
-  let spend = 0;
-  for (let i = 1; i < samples.length; i += 1) {
-    const prev = samples[i - 1]?.total;
-    const cur = samples[i]?.total;
-    if (typeof prev === 'number' && typeof cur === 'number' && cur < prev) spend += prev - cur;
-  }
-  return spend;
-}
-
 export function formatCredits(n) {
   if (typeof n !== 'number' || !Number.isFinite(n)) return '—';
   if (Math.abs(n) >= 10000) return (n / 1000).toFixed(1) + 'k';

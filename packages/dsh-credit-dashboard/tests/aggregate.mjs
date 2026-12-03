@@ -3,15 +3,14 @@
  *
  * 用法：node tests/aggregate.mjs
  * 覆盖：三家真实响应形态、缺字段/未登录/报错、余额取值优先级、
- *       签到状态来源、今日消耗的余额下降累加与边界。
+ *       签到状态来源、账号补充余额、格式化。
  */
-import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const {
-  PROVIDERS, asNumber, normalizeProvider, dateKeyOf, recordSample, todaySpend, formatCredits,
+  PROVIDERS, asNumber, normalizeProvider, formatCredits,
 } = await import(join(DIR, '..', 'aggregate.js'));
 
 let pass = 0;
@@ -96,33 +95,8 @@ check('无数据', normalizeProvider(providerOf('trae'), null, null).error, '无
 check('未登录', normalizeProvider(providerOf('trae'), { status: 'not-signed-in' }, null).error, '未登录');
 check('error 字段', normalizeProvider(providerOf('trae'), { error: 'HTTP 500' }, null).error, 'HTTP 500');
 check('signedIn=false 时其他字段为空', normalizeProvider(providerOf('qoder'), { status: 'no' }, null).balance, null);
-
-// ---- 余额缺失时不报错 ----
-const noCredits = normalizeProvider(providerOf('trae'), { status: 'signed-in', credits: {}, accounts: [] }, null);
-check('缺 credits 时余额为 null', noCredits.balance, null);
-check('缺 pool 时签到为 null', noCredits.checkedIn, null);
-
-// ---- dateKeyOf ----
-check('dateKeyOf 补零', dateKeyOf(new Date(2026, 11, 3, 12, 0, 0).getTime()), '20261203');
-
-// ---- recordSample / todaySpend ----
-const t0 = new Date(2026, 11, 3, 9, 0, 0).getTime();
-const t1 = t0 + 5 * 60 * 1000;
-const t2 = t1 + 5 * 60 * 1000;
-const cardsA = [{ id: 'trae', balance: 1000 }, { id: 'workbuddy', balance: 500 }, { id: 'qoder', balance: 200 }];
-const cardsB = [{ id: 'trae', balance: 990 }, { id: 'workbuddy', balance: 500 }, { id: 'qoder', balance: 200 }];
-const cardsC = [{ id: 'trae', balance: 980 }, { id: 'workbuddy', balance: 490 }, { id: 'qoder', balance: 200 }];
-let hist = recordSample({}, t0, cardsA);
-check('单次采样后无消耗估算', todaySpend(hist, t0), null);
-hist = recordSample(hist, t1, cardsB);
-check('两次采样：下降 10', todaySpend(hist, t1), 10);
-hist = recordSample(hist, t2, cardsC);
-check('三次采样：累计下降 10+20=30', todaySpend(hist, t2), 30);
-check('余额上升不计入消耗', (() => {
-  const h = recordSample(recordSample({}, t0, [{ id: 'trae', balance: 100 }]), t1, [{ id: 'trae', balance: 120 }]);
-  return todaySpend(h, t1);
-})(), 0);
-check('采样只在当天聚合', Object.keys(hist).length, 1);
+check('缺 credits 时余额为 null', normalizeProvider(providerOf('trae'), { status: 'signed-in', credits: {}, accounts: [] }, null).balance, null);
+check('缺 pool 时签到为 null', normalizeProvider(providerOf('trae'), { status: 'signed-in', credits: {}, accounts: [] }, null).checkedIn, null);
 
 // ---- formatCredits ----
 check('formatCredits 整数', formatCredits(1390), '1390');

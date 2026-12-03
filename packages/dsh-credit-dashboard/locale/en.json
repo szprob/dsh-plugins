@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Credit dashboard",
-    "description": "A sidebar panel that merges Trae / WorkBuddy / Qoder balances, today's check-in, and an estimated daily spend into one view."
+    "description": "A sidebar panel that lists Trae / WorkBuddy / Qoder account balances and today's check-in status in a clean view."
   }
 }
