@@ -1,6 +1,6 @@
 {
   "name": "dsh-credit-dashboard",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "积分总览侧栏面板：以列表清晰展示 Trae / WorkBuddy / Qoder 三家的账号余额与今日签到状态。",
   "type": "module",
   "license": "MIT",

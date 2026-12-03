@@ -119,44 +119,39 @@ window.__ModuleLoader__.load({
     const css = `
 .cdash{box-sizing:border-box;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;color:var(--dsw-alias-label-primary,#e6e6e6)}
 .cdash *{box-sizing:border-box}
-.cdash-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 8px}
-.cdash-title{display:flex;flex-direction:column;gap:2px}
-.cdash-title strong{font-size:18px;font-weight:650;line-height:24px}
-.cdash-title span{font-size:12px;color:var(--dsw-alias-label-tertiary,#8b8f98)}
+.cdash-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 6px}
+.cdash-title{display:flex;flex-direction:column;gap:1px}
+.cdash-title strong{font-size:16px;font-weight:650;line-height:21px}
+.cdash-title span{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f98)}
 .cdash-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));border-radius:8px;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06));color:inherit;font:13px/1 inherit;cursor:pointer;white-space:nowrap}
 .cdash-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.1))}
 .cdash-btn:disabled{opacity:.5;cursor:default}
-.cdash-meta{padding:4px 24px 12px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f98)}
-.cdash-body{flex:1;min-height:0;overflow:auto;padding:0 18px 28px}
-.cdash-error{padding:8px 10px;margin:0 6px 10px;border-radius:8px;background:rgba(239,114,114,.12);color:var(--dsw-alias-state-error-primary,#ef7272);font-size:12px}
-.cdash-empty{padding:48px 12px;text-align:center;color:var(--dsw-alias-label-tertiary,#8b8f98);font-size:13px}
-.cdash-card{margin:0 6px 12px;padding:15px 16px 14px;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));border-radius:14px;background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.035))}
-.cdash-card-top{display:flex;align-items:center;gap:11px}
-.cdash-brand{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:17px;font-weight:700;line-height:1}
-.cdash-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.cdash-name{font-size:15px;font-weight:650;line-height:20px}
-.cdash-account{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f98);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdash-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;line-height:16px;white-space:nowrap;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.08));color:var(--dsw-alias-label-secondary,#b6bac2)}
-.cdash-badge.yes{background:rgba(69,212,131,.14);color:#45d483}
-.cdash-badge.no{background:rgba(210,153,34,.14);color:#d29922}
+.cdash-body{flex:1;min-height:0;overflow:auto;padding:0 12px 12px}
+.cdash-error{padding:7px 10px;margin:0 4px 8px;border-radius:8px;background:rgba(239,114,114,.12);color:var(--dsw-alias-state-error-primary,#ef7272);font-size:12px}
+.cdash-empty{padding:40px 12px;text-align:center;color:var(--dsw-alias-label-tertiary,#8b8f98);font-size:13px}
+.cdash-card{margin:0 4px 8px;padding:10px 12px;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));border-radius:11px;background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.035))}
+.cdash-card-top{display:flex;align-items:center;gap:9px}
+.cdash-brand{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:14px;font-weight:700;line-height:1}
+.cdash-id{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px}
+.cdash-name{font-size:14px;font-weight:650;line-height:19px}
+.cdash-account{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f98);white-space:nowrap}
+.cdash-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;line-height:15px;white-space:nowrap;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.08));color:var(--dsw-alias-label-secondary,#b6bac2)}
 .cdash-badge.err{background:rgba(239,114,114,.14);color:var(--dsw-alias-state-error-primary,#ef7272)}
-.cdash-accts{margin-top:12px;padding-top:10px;border-top:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.07));display:flex;flex-direction:column;gap:6px}
-.cdash-accts-label{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f98);margin-bottom:1px}
-.cdash-acct{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border-radius:9px;background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02));font-size:12px;color:var(--dsw-alias-label-secondary,#b6bac2)}
+.cdash-setbtn{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));border-radius:8px;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.05));color:var(--dsw-alias-label-secondary,#b6bac2);font:15px/1 inherit;cursor:pointer}
+.cdash-setbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.1));color:var(--dsw-alias-label-primary,#e6e6e6)}
+.cdash-accts{margin-top:7px;padding-top:6px;border-top:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.07));display:flex;flex-direction:column;gap:2px}
+.cdash-acct{display:flex;align-items:center;gap:7px;min-height:26px;padding:3px 8px;border-radius:7px;background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02));font-size:12px;color:var(--dsw-alias-label-secondary,#b6bac2)}
 .cdash-acct.current{background:rgba(75,124,255,.1);border:.5px solid rgba(75,124,255,.28)}
-.cdash-dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#8b8f98);flex:none}
+.cdash-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#8b8f98);flex:none}
 .cdash-dot.on{background:#45d483}
 .cdash-dot.off{background:#d29922}
 .cdash-acct .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary,#e6e6e6)}
-.cdash-tag{display:inline-flex;align-items:center;padding:1px 6px;margin-left:6px;border-radius:5px;font-size:10px;line-height:15px;background:rgba(75,124,255,.22);color:#9db8ff;vertical-align:1px}
+.cdash-tag{display:inline-flex;align-items:center;padding:0 5px;margin-left:5px;border-radius:4px;font-size:10px;line-height:14px;background:rgba(75,124,255,.22);color:#9db8ff;vertical-align:1px}
 .cdash-state{flex:none;font-size:11px;white-space:nowrap}
 .cdash-state.on{color:#45d483}
 .cdash-state.off{color:#d29922}
 .cdash-state.unknown{color:var(--dsw-alias-label-tertiary,#8b8f98)}
 .cdash-bl{font-variant-numeric:tabular-nums;font-weight:600;color:var(--dsw-alias-label-primary,#e6e6e6);min-width:52px;text-align:right}
-.cdash-setbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;margin-top:12px;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));border-radius:8px;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.05));color:var(--dsw-alias-label-secondary,#b6bac2);font:12px/1 inherit;cursor:pointer}
-.cdash-setbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.1));color:var(--dsw-alias-label-primary,#e6e6e6)}
-.cdash-foot{margin:2px 6px 0;font-size:11px;line-height:1.6;color:var(--dsw-alias-label-tertiary,#8b8f98)}
 .cdash-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--dsw-alias-border-l2,rgba(255,255,255,.2));border-top-color:var(--dsw-alias-state-business-primary,#4b7cff);border-radius:50%;animation:cdash-rot .8s linear infinite;vertical-align:-2px}
 @keyframes cdash-rot{to{transform:rotate(360deg)}}
 `;
@@ -176,12 +171,6 @@ window.__ModuleLoader__.load({
       ));
     }
 
-    function CheckBadge({ value }) {
-      if (value === true) return h('span', { className: 'cdash-badge yes' }, '✓ 已签到');
-      if (value === false) return h('span', { className: 'cdash-badge no' }, '未签到');
-      return h('span', { className: 'cdash-badge' }, '—');
-    }
-
     function stateLabel(v) {
       if (v === true) return { cls: 'on', text: '已签到' };
       if (v === false) return { cls: 'off', text: '未签到' };
@@ -195,15 +184,19 @@ window.__ModuleLoader__.load({
           h('span', { className: 'cdash-brand', style: { background: brand.soft, color: brand.color } }, brand.initial),
           h('div', { className: 'cdash-id' },
             h('span', { className: 'cdash-name' }, card.label),
-            card.streak !== null ? h('span', { className: 'cdash-account' }, '连续签到 ' + card.streak + ' 天') : null,
+            card.streak !== null ? h('span', { className: 'cdash-account' }, '连续 ' + card.streak + ' 天') : null,
           ),
           card.error
             ? h('span', { className: 'cdash-badge err' }, card.error)
             : null,
+          h('button', {
+            className: 'cdash-setbtn',
+            onClick: () => onOpenSettings(card.settingsId),
+            title: '打开 ' + card.label + ' 的设置',
+          }, '⚙'),
         ),
         card.accounts.length > 0
           ? h('div', { className: 'cdash-accts' },
-              h('div', { className: 'cdash-accts-label' }, '账号 · ' + card.accounts.length + ' 个'),
               card.accounts.map((a, i) => {
                 const st = stateLabel(a.checkedIn);
                 return h('div', {
@@ -226,11 +219,6 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'cdash-bl' }, formatCredits(card.balance)),
                 ))
             : null,
-        h('button', {
-          className: 'cdash-setbtn',
-          onClick: () => onOpenSettings(card.settingsId),
-          title: '打开 ' + card.label + ' 的设置',
-        }, '⚙ 设置'),
       );
     }
 
@@ -301,13 +289,13 @@ window.__ModuleLoader__.load({
         h('div', { className: 'cdash-head' },
           h('div', { className: 'cdash-title' },
             h('strong', null, '积分总览'),
-            h('span', null, 'Trae · WorkBuddy · Qoder'),
+            h('span', null, '更新 ' + timeStr + ' · 每 5 分钟自动刷新'),
           ),
-          h('button', { className: 'cdash-btn', onClick: refresh, disabled: busy },
-            busy ? h('span', { className: 'cdash-spin' }) : '↻ 刷新',
-          ),
+          h('button', {
+            className: 'cdash-btn', onClick: refresh, disabled: busy,
+            title: '立即刷新（每 5 分钟自动刷新）',
+          }, busy ? h('span', { className: 'cdash-spin' }) : '↻ 刷新'),
         ),
-        h('div', { className: 'cdash-meta' }, '最近更新 ' + timeStr + ' · 每 5 分钟自动刷新'),
         h('div', { className: 'cdash-body' },
           error ? h('div', { className: 'cdash-error' }, error) : null,
           loading
@@ -317,7 +305,6 @@ window.__ModuleLoader__.load({
                 onOpenSettings: (id) => openSettings?.(id),
               })),
         ),
-        h('div', { className: 'cdash-foot' }, '余额与签到来自各插件的 /usage 接口，只读。'),
       );
     }
 
