@@ -459,21 +459,22 @@ window.__ModuleLoader__.load({
       // respect the Rules of Hooks.
       const sessionRunning = typeof useSession === 'function' ? useSession(s => s.running) : false
       runningRef.current = !!sessionRunning
-      // "Auto move newest chat to top" really means: whatever chat is active
-      // (opened, replied to, or newly created) rises to the top of the list.
-      // Trigger whenever the active session id changes and the toggle is on.
-      const lastToppedRef = React.useRef(null)
+      // "Auto move to top" triggers when a chat actually starts working —
+      // i.e. the user sent a message and running flips false -> true. Simply
+      // opening a session must NOT move it.
+      const wasRunningRef = React.useRef(!!sessionRunning)
       React.useEffect(() => {
+        const justStarted = !!sessionRunning && !wasRunningRef.current
+        wasRunningRef.current = !!sessionRunning
+        if (!justStarted) return
         if (!getAutoTop()) return
         if (typeof sessionId !== 'string' || sessionId === '') return
-        if (lastToppedRef.current === sessionId) return
-        lastToppedRef.current = sessionId
-        // Let DSH settle the new selection / draft before reordering.
+        // Let DSH settle the run start before reordering the list.
         const t = window.setTimeout(() => {
           if (autoTopRef.current !== null) autoTopRef.current(sessionId)
         }, 250)
         return () => window.clearTimeout(t)
-      }, [sessionId])
+      }, [sessionRunning, sessionId])
       // The mounted effect publishes its coalesced placement here so a running
       // flip re-renders the whale/bubble without a per-frame loop.
       const scheduleRef = React.useRef(null)
