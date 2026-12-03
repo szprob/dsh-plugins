@@ -140,12 +140,13 @@ window.__ModuleLoader__.load({
 .cdash-setbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 11px;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.12));border-radius:8px;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.06));color:var(--dsw-alias-label-secondary,#b6bac2);font:13px/1 inherit;cursor:pointer;white-space:nowrap}
 .cdash-setbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.12));color:var(--dsw-alias-label-primary,#e6e6e6)}
 .cdash-accts{margin-top:9px;padding-top:7px;border-top:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.07));display:flex;flex-direction:column;gap:3px}
-.cdash-acct{display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 9px;border-radius:7px;background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02));font-size:13px;color:var(--dsw-alias-label-secondary,#b6bac2)}
+.cdash-acct{display:flex;align-items:center;gap:10px;min-height:30px;padding:4px 9px;border-radius:7px;background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02));font-size:13px;color:var(--dsw-alias-label-secondary,#b6bac2)}
+.cdash-acct-spacer{flex:1;min-width:8px}
 .cdash-acct.current{background:rgba(75,124,255,.1);border:.5px solid rgba(75,124,255,.28)}
 .cdash-dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#8b8f98);flex:none}
 .cdash-dot.on{background:#45d483}
 .cdash-dot.off{background:#d29922}
-.cdash-acct .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary,#e6e6e6)}
+.cdash-acct .nm{flex:0 1 auto;min-width:0;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary,#e6e6e6)}
 .cdash-tag{display:inline-flex;align-items:center;padding:0 6px;margin-left:6px;border-radius:4px;font-size:11px;line-height:15px;background:rgba(75,124,255,.22);color:#9db8ff;vertical-align:1px}
 .cdash-state{flex:none;font-size:12px;white-space:nowrap}
 .cdash-state.on{color:#45d483}
@@ -208,6 +209,7 @@ window.__ModuleLoader__.load({
                     a.name,
                     a.selected ? h('span', { className: 'cdash-tag' }, '当前') : null,
                   ),
+                  h('span', { className: 'cdash-acct-spacer' }),
                   h('span', { className: 'cdash-state ' + st.cls }, st.text),
                   h('span', { className: 'cdash-bl' }, formatCredits(a.balance)),
                 );
