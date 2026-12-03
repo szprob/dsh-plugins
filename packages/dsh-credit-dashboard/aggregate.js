@@ -7,9 +7,9 @@
  */
 
 export const PROVIDERS = Object.freeze([
-  { id: 'trae', label: 'Trae', route: 'dsh-connect-trae' },
-  { id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy' },
-  { id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder' },
+  { id: 'trae', label: 'Trae', route: 'dsh-connect-trae', settingsId: 'dsh-connect-trae' },
+  { id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy', settingsId: 'dsh-connect-workbuddy' },
+  { id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder', settingsId: 'dsh-connect-qoder' },
 ]);
 
 export function asNumber(v) {
@@ -37,6 +37,7 @@ export function normalizeProvider(provider, usage, credits) {
   const base = {
     id: provider.id,
     label: provider.label,
+    settingsId: provider.settingsId,
     error: null,
     signedIn: false,
     account: '',

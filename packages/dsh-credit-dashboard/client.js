@@ -20,11 +20,14 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'credit-dashboard';
     const REFRESH_MS = 5 * 60 * 1000;
+    const CACHE_KEY = 'dsh-credit-dashboard:cache-v1';
 
+    // Setting-section id == the plugin's own entry id (what each connect
+    // plugin registers under `settings.section`).
     const PROVIDERS = [
-      { id: 'trae', label: 'Trae', route: 'dsh-connect-trae' },
-      { id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy' },
-      { id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder' },
+      { id: 'trae', label: 'Trae', route: 'dsh-connect-trae', settingsId: 'dsh-connect-trae' },
+      { id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy', settingsId: 'dsh-connect-workbuddy' },
+      { id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder', settingsId: 'dsh-connect-qoder' },
     ];
     const BRAND = {
       trae: { color: '#8b6cff', soft: 'rgba(139,108,255,.16)', initial: 'T' },
@@ -52,6 +55,7 @@ window.__ModuleLoader__.load({
     function normalizeProvider(provider, usage, credits) {
       const base = {
         id: provider.id, label: provider.label, route: provider.route,
+        settingsId: provider.settingsId,
         error: null, signedIn: false, account: '', balance: null,
         checkedIn: null, streak: null, accounts: [],
       };
@@ -136,19 +140,22 @@ window.__ModuleLoader__.load({
 .cdash-badge.yes{background:rgba(69,212,131,.14);color:#45d483}
 .cdash-badge.no{background:rgba(210,153,34,.14);color:#d29922}
 .cdash-badge.err{background:rgba(239,114,114,.14);color:var(--dsw-alias-state-error-primary,#ef7272)}
-.cdash-stats{display:flex;gap:28px;margin-top:14px;padding-top:12px;border-top:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.07))}
-.cdash-stat{min-width:0}
-.cdash-stat-label{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f98)}
-.cdash-stat-value{font-size:19px;font-weight:650;line-height:26px;margin-top:1px;font-variant-numeric:tabular-nums}
-.cdash-accts{margin-top:12px;padding-top:10px;border-top:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.07));display:flex;flex-direction:column;gap:7px}
+.cdash-accts{margin-top:12px;padding-top:10px;border-top:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.07));display:flex;flex-direction:column;gap:6px}
 .cdash-accts-label{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f98);margin-bottom:1px}
-.cdash-acct{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dsw-alias-label-secondary,#b6bac2)}
-.cdash-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#8b8f98);flex:none}
+.cdash-acct{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 10px;border-radius:9px;background:var(--dsw-alias-bg-layer-1,rgba(255,255,255,.02));font-size:12px;color:var(--dsw-alias-label-secondary,#b6bac2)}
+.cdash-acct.current{background:rgba(75,124,255,.1);border:.5px solid rgba(75,124,255,.28)}
+.cdash-dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#8b8f98);flex:none}
 .cdash-dot.on{background:#45d483}
 .cdash-dot.off{background:#d29922}
-.cdash-acct .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdash-acct .nm em{font-style:normal;color:var(--dsw-alias-label-tertiary,#8b8f98);font-size:11px}
-.cdash-acct .bl{font-variant-numeric:tabular-nums}
+.cdash-acct .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-primary,#e6e6e6)}
+.cdash-tag{display:inline-flex;align-items:center;padding:1px 6px;margin-left:6px;border-radius:5px;font-size:10px;line-height:15px;background:rgba(75,124,255,.22);color:#9db8ff;vertical-align:1px}
+.cdash-state{flex:none;font-size:11px;white-space:nowrap}
+.cdash-state.on{color:#45d483}
+.cdash-state.off{color:#d29922}
+.cdash-state.unknown{color:var(--dsw-alias-label-tertiary,#8b8f98)}
+.cdash-bl{font-variant-numeric:tabular-nums;font-weight:600;color:var(--dsw-alias-label-primary,#e6e6e6);min-width:52px;text-align:right}
+.cdash-setbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;margin-top:12px;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.1));border-radius:8px;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.05));color:var(--dsw-alias-label-secondary,#b6bac2);font:12px/1 inherit;cursor:pointer}
+.cdash-setbtn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.1));color:var(--dsw-alias-label-primary,#e6e6e6)}
 .cdash-foot{margin:2px 6px 0;font-size:11px;line-height:1.6;color:var(--dsw-alias-label-tertiary,#8b8f98)}
 .cdash-spin{display:inline-block;width:12px;height:12px;border:2px solid var(--dsw-alias-border-l2,rgba(255,255,255,.2));border-top-color:var(--dsw-alias-state-business-primary,#4b7cff);border-radius:50%;animation:cdash-rot .8s linear infinite;vertical-align:-2px}
 @keyframes cdash-rot{to{transform:rotate(360deg)}}
@@ -175,54 +182,74 @@ window.__ModuleLoader__.load({
       return h('span', { className: 'cdash-badge' }, '—');
     }
 
-    function ProviderCard({ card }) {
+    function stateLabel(v) {
+      if (v === true) return { cls: 'on', text: '已签到' };
+      if (v === false) return { cls: 'off', text: '未签到' };
+      return { cls: 'unknown', text: '—' };
+    }
+
+    function ProviderCard({ card, onOpenSettings }) {
       const brand = BRAND[card.id] || { color: '#888', soft: 'rgba(136,136,136,.16)', initial: '?' };
-      const others = card.accounts.filter((a) => !a.selected);
       return h('div', { className: 'cdash-card' },
         h('div', { className: 'cdash-card-top' },
           h('span', { className: 'cdash-brand', style: { background: brand.soft, color: brand.color } }, brand.initial),
           h('div', { className: 'cdash-id' },
             h('span', { className: 'cdash-name' }, card.label),
-            card.account ? h('span', { className: 'cdash-account' }, card.account) : null,
+            card.streak !== null ? h('span', { className: 'cdash-account' }, '连续签到 ' + card.streak + ' 天') : null,
           ),
           card.error
             ? h('span', { className: 'cdash-badge err' }, card.error)
-            : h(CheckBadge, { value: card.checkedIn }),
+            : null,
         ),
-        card.signedIn
-          ? h('div', { className: 'cdash-stats' },
-              h('div', { className: 'cdash-stat' },
-                h('div', { className: 'cdash-stat-label' }, '可用余额'),
-                h('div', { className: 'cdash-stat-value' }, formatCredits(card.balance)),
-              ),
-              card.streak !== null
-                ? h('div', { className: 'cdash-stat' },
-                    h('div', { className: 'cdash-stat-label' }, '连续签到'),
-                    h('div', { className: 'cdash-stat-value' }, card.streak + ' 天'),
-                  )
-                : null,
-            )
-          : null,
-        others.length > 0
+        card.accounts.length > 0
           ? h('div', { className: 'cdash-accts' },
-              h('div', { className: 'cdash-accts-label' }, '其他账号'),
-              others.map((a, i) =>
-                h('div', { className: 'cdash-acct', key: a.name + ':' + i },
-                  h('span', {
-                    className: 'cdash-dot ' + (a.checkedIn === true ? 'on' : a.checkedIn === false ? 'off' : ''),
-                    title: a.checkedIn === true ? '今日已签到' : a.checkedIn === false ? '今日未签到' : '状态未知',
-                  }),
-                  h('span', { className: 'nm' }, a.name),
-                  h('span', { className: 'bl' }, formatCredits(a.balance)),
-                )))
-          : null,
+              h('div', { className: 'cdash-accts-label' }, '账号 · ' + card.accounts.length + ' 个'),
+              card.accounts.map((a, i) => {
+                const st = stateLabel(a.checkedIn);
+                return h('div', {
+                  className: 'cdash-acct' + (a.selected ? ' current' : ''),
+                  key: a.name + ':' + i,
+                },
+                  h('span', { className: 'cdash-dot ' + (st.cls === 'unknown' ? '' : st.cls) }),
+                  h('span', { className: 'nm' },
+                    a.name,
+                    a.selected ? h('span', { className: 'cdash-tag' }, '当前') : null,
+                  ),
+                  h('span', { className: 'cdash-state ' + st.cls }, st.text),
+                  h('span', { className: 'cdash-bl' }, formatCredits(a.balance)),
+                );
+              }))
+          : card.signedIn
+            ? h('div', { className: 'cdash-accts' },
+                h('div', { className: 'cdash-acct' },
+                  h('span', { className: 'nm' }, card.account || '当前账号'),
+                  h('span', { className: 'cdash-bl' }, formatCredits(card.balance)),
+                ))
+            : null,
+        h('button', {
+          className: 'cdash-setbtn',
+          onClick: () => onOpenSettings(card.settingsId),
+          title: '打开 ' + card.label + ' 的设置',
+        }, '⚙ 设置'),
       );
     }
 
-    function Panel() {
-      const [cards, setCards] = useState([]);
-      const [loading, setLoading] = useState(true);
-      const [updatedAt, setUpdatedAt] = useState(null);
+    function readCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.cards) || !Number.isFinite(parsed.at)) return null;
+        if (Date.now() - parsed.at > 6 * 60 * 60 * 1000) return null; // stale after 6h
+        return parsed;
+      } catch { return null; }
+    }
+
+    function Panel({ openSettings }) {
+      const initial = readCache();
+      const [cards, setCards] = useState(() => initial?.cards || []);
+      const [updatedAt, setUpdatedAt] = useState(() => initial?.at || null);
+      const [loading, setLoading] = useState(() => initial === null);
       const [error, setError] = useState('');
       const [busy, setBusy] = useState(false);
       const mounted = useRef(true);
@@ -232,25 +259,30 @@ window.__ModuleLoader__.load({
         setError('');
         const results = await Promise.all(PROVIDERS.map(async (p) => {
           try {
-            const [uRes, cRes] = await Promise.all([
-              fetch(`/plugins/${p.route}/usage`, { headers: { accept: 'application/json' } }),
-              fetch(`/plugins/${p.route}/account-credits`, { headers: { accept: 'application/json' } }),
-            ]);
+            const uRes = await fetch(`/plugins/${p.route}/usage`, { headers: { accept: 'application/json' } });
             const usage = uRes.ok ? await uRes.json() : { error: 'HTTP ' + uRes.status };
-            const credits = cRes.ok ? await cRes.json() : null;
+            // account-credits is optional enrichment; don't let it delay first paint.
+            let credits = null;
+            try {
+              const cRes = await fetch(`/plugins/${p.route}/account-credits`, { headers: { accept: 'application/json' } });
+              if (cRes.ok) credits = await cRes.json();
+            } catch {}
             return normalizeProvider(p, usage, credits);
           } catch (e) {
             return {
-              id: p.id, label: p.label, route: p.route, error: e?.message || String(e),
+              id: p.id, label: p.label, route: p.route, settingsId: p.settingsId,
+              error: e?.message || String(e),
               signedIn: false, account: '', balance: null, checkedIn: null, streak: null, accounts: [],
             };
           }
         }));
         if (!mounted.current) return;
+        const ts = Date.now();
         setCards(results);
-        setUpdatedAt(Date.now());
+        setUpdatedAt(ts);
         setLoading(false);
         setBusy(false);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: ts, cards: results })); } catch {}
       }, []);
 
       useEffect(() => {
@@ -280,7 +312,10 @@ window.__ModuleLoader__.load({
           error ? h('div', { className: 'cdash-error' }, error) : null,
           loading
             ? h('div', { className: 'cdash-empty' }, '加载中…')
-            : cards.map((c) => h(ProviderCard, { key: c.id, card: c })),
+            : cards.map((c) => h(ProviderCard, {
+                key: c.id, card: c,
+                onOpenSettings: (id) => openSettings?.(id),
+              })),
         ),
         h('div', { className: 'cdash-foot' }, '余额与签到来自各插件的 /usage 接口，只读。'),
       );
@@ -289,11 +324,34 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
+        /**
+         * Open a connect plugin's Settings section by id. The settings shell
+         * publishes its state as a store seat on `sidebar.settings`; reading
+         * it on each press (not at apply time) avoids depending on bundle
+         * apply order. Falls back to opening the shell's default section if
+         * the seat predates `openSection`.
+         */
+        const openSettings = (sectionId) => {
+          const slots = ctx.slots;
+          if (!slots || typeof slots.entries !== 'function') return false;
+          let seat;
+          try { seat = slots.entries('sidebar.settings')[0]?.store; } catch { return false; }
+          if (!seat || typeof seat !== 'object' || typeof seat.create !== 'function') return false;
+          try {
+            const instance = seat.create();
+            const openSection = instance?.actions?.openSection;
+            if (typeof openSection === 'function') { openSection(sectionId); return true; }
+            const open = instance?.actions?.open;
+            if (typeof open === 'function') { open(); return true; }
+          } catch {}
+          return false;
+        };
+
         ctx.effect(() => {
           const offPanel = ctx.slots.inject('main', () => ctx.slots.register({
             name: 'main',
             key: PANEL_ID,
-            inject: () => ({}),
+            inject: () => ({ openSettings }),
           }, Panel));
           const offIcon = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
             name: 'sidebar.panellist',
