@@ -1,0 +1,60 @@
+{
+  "name": "dsh-credit-dashboard",
+  "version": "1.0.0",
+  "description": "积分总览侧栏面板：把 Trae / WorkBuddy / Qoder 三家的余额、今日签到与今日消耗估算聚合到一处，一眼看完。",
+  "type": "module",
+  "license": "MIT",
+  "author": "songze",
+  "homepage": "https://github.com/szprob/dsh-plugins/tree/main/packages/dsh-credit-dashboard",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/szprob/dsh-plugins.git",
+    "directory": "packages/dsh-credit-dashboard"
+  },
+  "bugs": {
+    "url": "https://github.com/szprob/dsh-plugins/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "aggregate.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "tests"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node tests/aggregate.mjs"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "credits",
+    "dashboard",
+    "trae",
+    "workbuddy",
+    "qoder"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0"
+  }
+}

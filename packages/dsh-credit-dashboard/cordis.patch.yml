@@ -1,0 +1,5 @@
+# 积分总览：纯浏览器侧栏面板，只读取三家 connect 插件的 /usage 接口。
+# Host 侧无行为，这一行只给 Loader 一个可启用条目，让 client.js 下发到页面。
+- insert:
+    - id: dsh-credit-dashboard
+      name: dsh-credit-dashboard
