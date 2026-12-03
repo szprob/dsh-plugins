@@ -84,6 +84,15 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // Persisted toggle: when on, the newest chat auto-moves to the session top.
+    const AUTO_TOP_KEY = 'dwhale.autoTopNewest'
+    const getAutoTop = () => {
+      try { return localStorage.getItem(AUTO_TOP_KEY) === '1' } catch (_) { return false }
+    }
+    const setAutoTop = (on) => {
+      try { localStorage.setItem(AUTO_TOP_KEY, on ? '1' : '0') } catch (_) {}
+    }
+
     // 2)+3) Hero: four animated whales, one per quick-start task.
     function WhaleHeroMark(props) {
       return h('span', null,
@@ -211,6 +220,26 @@ window.__ModuleLoader__.load({
           if (modelName !== '') addRow('模型', modelName)
           if (sid !== '') addRow('会话 ID', sid, sid)
           panel.appendChild(info)
+
+          // ---- Auto-top toggle (persisted in localStorage) ----
+          const toggleRow = document.createElement('label')
+          toggleRow.className = 'dwhale-ctl-toggle'
+          const toggleInput = document.createElement('input')
+          toggleInput.type = 'checkbox'
+          toggleInput.checked = getAutoTop()
+          toggleInput.addEventListener('change', () => {
+            setAutoTop(toggleInput.checked)
+            toggleText.textContent = toggleInput.checked ? '已开启' : '已关闭'
+          })
+          const toggleText = document.createElement('span')
+          toggleText.className = 'dwhale-ctl-toggle-text'
+          toggleText.textContent = toggleInput.checked ? '已开启' : '已关闭'
+          const toggleLabel = document.createElement('span')
+          toggleLabel.textContent = '最新聊天自动移到顶部'
+          toggleRow.appendChild(toggleInput)
+          toggleRow.appendChild(toggleLabel)
+          toggleRow.appendChild(toggleText)
+          panel.appendChild(toggleRow)
 
           // ---- Actions ----
           const actions = document.createElement('div')
@@ -909,6 +938,13 @@ window.__ModuleLoader__.load({
             font-size:10px; line-height:1.6;
           }
           .dwhale-ctl-mini:hover { background:var(--dsw-alias-fill-tertiary, #e2ebf7); }
+          .dwhale-ctl-toggle {
+            display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:9px;
+            background:var(--dsw-alias-fill-secondary, #f2f6fb); cursor:pointer; font-size:12px;
+          }
+          .dwhale-ctl-toggle input { width:14px; height:14px; margin:0; accent-color:var(--dsw-alias-label-accent, #4a9eff); cursor:pointer; }
+          .dwhale-ctl-toggle span:nth-child(2) { flex:1; }
+          .dwhale-ctl-toggle-text { font-size:10px; color:var(--dsw-alias-label-tertiary, #98a2b3); }
           .dwhale-ctl-row { display:flex; flex-direction:column; gap:5px; border-top:1px solid var(--dsw-alias-border-default, #e2e8f0); padding-top:8px; }
           .dwhale-ctl-row button {
             text-align:left; padding:7px 10px; border:0; border-radius:9px; cursor:pointer;
@@ -997,9 +1033,88 @@ window.__ModuleLoader__.load({
         document.head.appendChild(style)
         ctx.effect(() => () => { style.remove() }, 'dwhale-ui: style')
 
+        // Focus the composer after a new session opens. DSH has its own focus
+        // effect, but clicking a button can steal focus afterwards; we retry a
+        // few times until the contenteditable is really focused.
+        const focusComposer = () => {
+          let tries = 0
+          const tick = () => {
+            const card = document.querySelector('[data-composer-card]')
+            const editable = card === null ? null : card.querySelector('[contenteditable="true"]')
+            if (editable !== null) {
+              editable.focus({ preventScroll: true })
+              const active = document.activeElement === editable
+              if (active || ++tries > 12) return
+            } else if (++tries > 12) {
+              return
+            }
+            window.setTimeout(tick, 60)
+          }
+          window.setTimeout(tick, 120)
+        }
+        // Reorder the just-created session to the top of the session area.
+        // Reuses the same host view actions as the per-row "移到顶部" button.
+        const moveNewestToTop = (sessionId) => {
+          if (typeof sessionId !== 'string' || sessionId === '') return
+          const uiSvc = ctx.get('uiWorkspace')
+          const view = uiSvc === undefined || uiSvc === null ? null : uiSvc.view
+          const workspaces = ctx.get('workspaces')
+          const sessions = ctx.get('sessions')
+          if (view === null || view === undefined || typeof view.setOrderBy !== 'function'
+              || typeof view.pinSessionOrder !== 'function') return
+          const wsSnap = workspaces && workspaces.list && typeof workspaces.list.getSnapshot === 'function'
+            ? workspaces.list.getSnapshot() : null
+          const ssSnap = sessions && sessions.list && typeof sessions.list.getSnapshot === 'function'
+            ? sessions.list.getSnapshot() : null
+          if (wsSnap === null || ssSnap === null) return
+          const archived = new Set(wsSnap.archivedSessionIds || [])
+          if (archived.has(sessionId)) return
+          const items = wsSnap.items || []
+          const owner = items.find(w => (w.sessionIds || []).includes(sessionId))
+          const groupKey = owner === undefined ? '' : owner.workspaceId
+          const rendered = renderedSessionIds()
+          const ordered = [sessionId, ...rendered.filter(id => id !== sessionId)]
+          const accounted = new Set(items.flatMap(w => w.sessionIds || []))
+          const initialOrders = {}
+          for (const w of items) {
+            initialOrders[w.workspaceId] = (w.sessionIds || []).filter(id => !archived.has(id))
+          }
+          initialOrders[''] = (ssSnap.ids || [])
+            .filter(id => ssSnap.byId && ssSnap.byId[id] && !accounted.has(id) && !archived.has(id))
+          initialOrders[FLAT_ORDER_KEY] = ordered
+          try {
+            view.setOrderBy('manual', initialOrders)
+            view.pinSessionOrder(sessionId, [groupKey, FLAT_ORDER_KEY], {
+              members: initialOrders,
+              summaries: ssSnap.byId,
+              rowState: {
+                pinnedSessionIds: wsSnap.pinnedSessionIds || [],
+                archivedSessionIds: wsSnap.archivedSessionIds || [],
+              },
+            })
+          } catch (error) {
+            console.warn('dwhale auto-top failed:', error)
+          }
+        }
         const startSession = () => {
           const service = ctx.get('uiWorkspace')
-          if (service && typeof service.startSession === 'function') service.startSession()
+          if (service && typeof service.startSession === 'function') {
+            // Remember the session before creation so we can auto-top the new one.
+            const before = renderedSessionIds()
+            service.startSession()
+            focusComposer()
+            if (getAutoTop()) {
+              // The new session appears asynchronously; wait for it.
+              let tries = 0
+              const waitNew = () => {
+                const after = renderedSessionIds()
+                const fresh = after.find(id => !before.includes(id))
+                if (fresh !== undefined) moveNewestToTop(fresh)
+                else if (++tries < 20) window.setTimeout(waitNew, 100)
+              }
+              window.setTimeout(waitNew, 200)
+            }
+          }
         }
 
         // 鲸鱼娘 integration on the session list:
