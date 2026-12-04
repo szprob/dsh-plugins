@@ -47,11 +47,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796301656,
+          "publishTimestamp": 1796348725,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "20ea254a40f0ac092e5207f55022caeccebbdbce",
+            "commit": "a81d3a3726abdacdb7525b4401749b31e6b83081",
             "path": "packages/dsh-ask-inline"
           },
           "engines": {
@@ -93,12 +93,12 @@
       },
       "versions": [
         {
-          "version": "1.2.3",
-          "publishTimestamp": 1796301656,
+          "version": "1.3.0",
+          "publishTimestamp": 1796348725,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "20ea254a40f0ac092e5207f55022caeccebbdbce",
+            "commit": "a81d3a3726abdacdb7525b4401749b31e6b83081",
             "path": "packages/dsh-credit-dashboard"
           },
           "engines": {
@@ -136,11 +136,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796301656,
+          "publishTimestamp": 1796348725,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "20ea254a40f0ac092e5207f55022caeccebbdbce",
+            "commit": "a81d3a3726abdacdb7525b4401749b31e6b83081",
             "path": "packages/dsh-easy-schedule"
           },
           "engines": {
@@ -178,11 +178,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796301656,
+          "publishTimestamp": 1796348725,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "20ea254a40f0ac092e5207f55022caeccebbdbce",
+            "commit": "a81d3a3726abdacdb7525b4401749b31e6b83081",
             "path": "packages/dsh-live-subtitles"
           },
           "engines": {
@@ -223,11 +223,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1796301656,
+          "publishTimestamp": 1796348725,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "20ea254a40f0ac092e5207f55022caeccebbdbce",
+            "commit": "a81d3a3726abdacdb7525b4401749b31e6b83081",
             "path": "packages/eye-care"
           },
           "engines": {
@@ -269,11 +269,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796301656,
+          "publishTimestamp": 1796348725,
           "source": {
             "type": "git",
             "url": "https://github.com/szprob/dsh-plugins",
-            "commit": "20ea254a40f0ac092e5207f55022caeccebbdbce",
+            "commit": "a81d3a3726abdacdb7525b4401749b31e6b83081",
             "path": "packages/whale-ui"
           },
           "engines": {
