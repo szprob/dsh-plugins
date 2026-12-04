@@ -20,14 +20,24 @@ window.__ModuleLoader__.load({
 
     const PANEL_ID = 'credit-dashboard';
     const REFRESH_MS = 5 * 60 * 1000;
-    const CACHE_KEY = 'dsh-credit-dashboard:cache-v1';
+    const CACHE_KEY = 'dsh-credit-dashboard:cache-v2';
 
     // Setting-section id == the plugin's own entry id (what each connect
-    // plugin registers under `settings.section`).
+    // plugin registers under `settings.section`). WorkBuddy and Qoder serve
+    // two regions (cn/global) from the same plugin via `?region=`.
     const PROVIDERS = [
-      { id: 'trae', label: 'Trae', route: 'dsh-connect-trae', settingsId: 'dsh-connect-trae' },
-      { id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy', settingsId: 'dsh-connect-workbuddy' },
-      { id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder', settingsId: 'dsh-connect-qoder' },
+      {
+        id: 'trae', label: 'Trae', route: 'dsh-connect-trae', settingsId: 'dsh-connect-trae',
+        regions: [{ key: 'cn', label: '' }],
+      },
+      {
+        id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy', settingsId: 'dsh-connect-workbuddy',
+        regions: [{ key: 'cn', label: '' }, { key: 'global', label: '海外版' }],
+      },
+      {
+        id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder', settingsId: 'dsh-connect-qoder',
+        regions: [{ key: 'cn', label: '' }, { key: 'global', label: '海外版' }],
+      },
     ];
     const BRAND = {
       trae: { color: '#8b6cff', soft: 'rgba(139,108,255,.16)', initial: 'T' },
@@ -52,9 +62,13 @@ window.__ModuleLoader__.load({
       return null;
     }
 
-    function normalizeProvider(provider, usage, credits) {
+    function normalizeProvider(provider, region, usage, credits) {
+      const regionLabel = region.label || '';
       const base = {
-        id: provider.id, label: provider.label, route: provider.route,
+        id: provider.id + (region.key === 'global' ? '-global' : ''),
+        label: provider.label + (regionLabel ? ' · ' + regionLabel : ''),
+        route: provider.route,
+        region: region.key,
         settingsId: provider.settingsId,
         error: null, signedIn: false, account: '', balance: null,
         checkedIn: null, streak: null, accounts: [],
@@ -247,25 +261,36 @@ window.__ModuleLoader__.load({
       const refresh = useCallback(async () => {
         setBusy(true);
         setError('');
-        const results = await Promise.all(PROVIDERS.map(async (p) => {
+        const tasks = [];
+        for (const p of PROVIDERS) {
+          for (const region of p.regions) {
+            tasks.push({ provider: p, region });
+          }
+        }
+        const results = (await Promise.all(tasks.map(async ({ provider: p, region }) => {
           try {
-            const uRes = await fetch(`/plugins/${p.route}/usage`, { headers: { accept: 'application/json' } });
+            const q = `?region=${region.key}`;
+            const uRes = await fetch(`/plugins/${p.route}/usage${q}`, { headers: { accept: 'application/json' } });
             const usage = uRes.ok ? await uRes.json() : { error: 'HTTP ' + uRes.status };
-            // account-credits is optional enrichment; don't let it delay first paint.
+            // Skip regions the plugin doesn't support (e.g. Trae global returns
+            // an empty status rather than 'signed-in').
+            if (usage?.status !== 'signed-in' && !usage?.error) return null;
             let credits = null;
             try {
-              const cRes = await fetch(`/plugins/${p.route}/account-credits`, { headers: { accept: 'application/json' } });
+              const cRes = await fetch(`/plugins/${p.route}/account-credits${q}`, { headers: { accept: 'application/json' } });
               if (cRes.ok) credits = await cRes.json();
             } catch {}
-            return normalizeProvider(p, usage, credits);
+            return normalizeProvider(p, region, usage, credits);
           } catch (e) {
             return {
-              id: p.id, label: p.label, route: p.route, settingsId: p.settingsId,
+              id: p.id + (region.key === 'global' ? '-global' : ''),
+              label: p.label + (region.label ? ' · ' + region.label : ''),
+              route: p.route, region: region.key, settingsId: p.settingsId,
               error: e?.message || String(e),
               signedIn: false, account: '', balance: null, checkedIn: null, streak: null, accounts: [],
             };
           }
-        }));
+        }))).filter(Boolean);
         if (!mounted.current) return;
         const ts = Date.now();
         setCards(results);

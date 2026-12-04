@@ -7,9 +7,18 @@
  */
 
 export const PROVIDERS = Object.freeze([
-  { id: 'trae', label: 'Trae', route: 'dsh-connect-trae', settingsId: 'dsh-connect-trae' },
-  { id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy', settingsId: 'dsh-connect-workbuddy' },
-  { id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder', settingsId: 'dsh-connect-qoder' },
+  {
+    id: 'trae', label: 'Trae', route: 'dsh-connect-trae', settingsId: 'dsh-connect-trae',
+    regions: [{ key: 'cn', label: '' }],
+  },
+  {
+    id: 'workbuddy', label: 'WorkBuddy', route: 'dsh-connect-workbuddy', settingsId: 'dsh-connect-workbuddy',
+    regions: [{ key: 'cn', label: '' }, { key: 'global', label: '海外版' }],
+  },
+  {
+    id: 'qoder', label: 'Qoder', route: 'dsh-connect-qoder', settingsId: 'dsh-connect-qoder',
+    regions: [{ key: 'cn', label: '' }, { key: 'global', label: '海外版' }],
+  },
 ]);
 
 export function asNumber(v) {
@@ -33,10 +42,11 @@ function firstNumber(...values) {
  * Turn one provider's /usage payload into a flat card model.
  * `credits` (from /account-credits) is optional and only enriches the list.
  */
-export function normalizeProvider(provider, usage, credits) {
+export function normalizeProvider(provider, region, usage, credits) {
   const base = {
-    id: provider.id,
-    label: provider.label,
+    id: provider.id + (region.key === 'global' ? '-global' : ''),
+    label: provider.label + (region.label ? ' · ' + region.label : ''),
+    region: region.key,
     settingsId: provider.settingsId,
     error: null,
     signedIn: false,
